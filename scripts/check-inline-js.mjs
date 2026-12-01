@@ -1,33 +1,38 @@
 // Syntax-check every inline <script> block in the templates with
 // node --check. ESLint cannot see inside Liquid templates, and a past
-// production crash (a TDZ bug in one of these blocks) shipped silently —
-// this check gates exactly that class.
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+// production crash originated in one of these blocks — this check gates
+// syntax errors there (runtime-only bugs like TDZ are out of its reach).
+import { readFileSync, mkdtempSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TEMPLATES = [
   "_includes/base.html",
   "_includes/post.html",
   "index.html",
   "blog/index.html",
   "404.html",
-];
-const SCRIPT_RE = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+].map((p) => join(ROOT, p));
+// Plain (or omitted) type is JS; skip anything else (e.g. ld+json).
+const SCRIPT_RE = /<script(?![^>]*\bsrc=)[^>]*?(?:\stype="([^"]*)")?[^>]*>([\s\S]*?)<\/script>/gi;
 const tmp = mkdtempSync(join(tmpdir(), "inline-js-"));
 let failures = 0;
 let checked = 0;
 
 for (const file of TEMPLATES) {
-  let html;
-  try {
-    html = readFileSync(file, "utf8");
-  } catch {
+  if (!existsSync(file)) {
+    console.error(`Missing expected template: ${file}`);
+    failures++;
     continue;
   }
+  const html = readFileSync(file, "utf8");
   for (const m of html.matchAll(SCRIPT_RE)) {
-    const code = m[1];
+    const type = m[1];
+    if (type && !/^(module$|text\/javascript)/i.test(type)) continue;
+    const code = m[2];
     // Liquid interpolations inside JS can't be parsed as-is; skip those
     // blocks (none exist today).
     if (code.includes("{{") || code.includes("{%")) continue;
@@ -46,6 +51,9 @@ for (const file of TEMPLATES) {
   }
 }
 
-rmSync(tmp, { recursive: true, force: true });
-if (failures) process.exit(1);
+try {
+  rmSync(tmp, { recursive: true, force: true });
+} finally {
+  if (failures) process.exit(1);
+}
 console.log(`Inline JS OK (${checked} blocks checked)`);
