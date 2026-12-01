@@ -142,7 +142,7 @@ a:focus-visible, .skip-link:focus-visible,
 .code-copy-btn:focus-visible,
 .notfound-btn:focus-visible,
 .back-to-top:focus-visible,
-.post-content table:focus-visible,
+.post-content .table-wrapper:focus-visible,
 .post-content pre:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
@@ -884,16 +884,18 @@ h2::after {
 }
 .post-content blockquote p { margin: 0; }
 
-.post-content table {
-  display: block;
-  width: 100%;
+.post-content .table-wrapper {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   margin: 1.5rem 0;
-  border-collapse: collapse;
   background: var(--paper);
   border: 2px solid var(--border);
   box-shadow: 4px 4px 0 var(--accent-fill);
+}
+
+.post-content table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
 .post-content th,

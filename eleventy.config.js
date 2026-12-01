@@ -119,10 +119,21 @@ export default function (eleventyConfig) {
       };
 
     md.renderer.rules.table_open = function (tokens, idx, options, env, self) {
-      tokens[idx].attrSet("tabindex", "0");
-      tokens[idx].attrSet("role", "region");
-      tokens[idx].attrSet("aria-label", "Scrollable data table");
-      return defaultTableOpen(tokens, idx, options, env, self);
+      return (
+        '<div class="table-wrapper" tabindex="0" role="region" aria-label="Scrollable data table">' +
+        defaultTableOpen(tokens, idx, options, env, self)
+      );
+    };
+
+    // Close the scroll region opened in table_open.
+    const defaultTableClose =
+      md.renderer.rules.table_close ||
+      function (tokens, idx, options, env, self) {
+        return self.renderToken(tokens, idx, options);
+      };
+
+    md.renderer.rules.table_close = function (tokens, idx, options, env, self) {
+      return defaultTableClose(tokens, idx, options, env, self) + "</div>\n";
     };
 
     const defaultFence =
