@@ -135,6 +135,15 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("img");
   eleventyConfig.addPassthroughCopy("js");
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   // Single source for the external-link icon adapter: one <svg><use> of the
   // #external-icon symbol (defined in base.html) plus the screen-reader hint.
   // Templates use it via {% externalIcon %}; the markdown link renderer
@@ -143,7 +152,7 @@ export default function (eleventyConfig) {
     const text = srText === undefined ? "(opens in new tab)" : srText;
     return (
       '<svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg>' +
-      `<span class="sr-only">${text}</span>`
+      `<span class="sr-only">${escapeHtml(text)}</span>`
     );
   }
 
@@ -155,8 +164,8 @@ export default function (eleventyConfig) {
   // reference has no sprite in a feed reader, and its sr-only hint would
   // render as visible text there.
   eleventyConfig.addFilter("feedContent", (html) =>
-    html.replace(
-      / ?<svg class="external-icon"[\s\S]*?<\/svg><span class="sr-only">\(opens in new tab\)<\/span>/g,
+    (html || "").replace(
+      / ?<svg class="external-icon"[\s\S]*?<\/svg><span class="sr-only">[^<]*<\/span>/g,
       ""
     )
   );

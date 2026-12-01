@@ -6,11 +6,11 @@ layout: base.html
       <ol class="breadcrumb-list">
         <li><a href="/">Home</a></li>
         <li><a href="/blog/">Blog</a></li>
-        <li aria-current="page" title="{{ title | escape }}"><span class="sr-only">Current article: </span>{{ title }}</li>
+        <li aria-current="page" title="{{ title | escape }}"><span class="sr-only">Current article: </span>{{ title | escape }}</li>
       </ol>
     </nav>
     <header class="post-header">
-      <h1>{{ title }}</h1>
+      <h1>{{ title | escape }}</h1>
       <div class="post-meta">
         <time datetime="{{ page.date | isoDate }}">{{ page.date | postDate }}</time>
         <span class="read-time" aria-label="{{ content | readingTimeAria: lang }}">{{ content | readingTime: lang }}</span>

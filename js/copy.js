@@ -48,18 +48,20 @@
   };
 
   function fallbackCopy(text, done) {
+    var textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
     try {
-      var textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.left = '-9999px';
-      document.body.appendChild(textarea);
       textarea.select();
       var successful = document.execCommand('copy');
-      document.body.removeChild(textarea);
       done(successful);
     } catch {
       done(false);
+    } finally {
+      if (textarea.parentNode) textarea.parentNode.removeChild(textarea);
     }
   }
 
@@ -108,8 +110,9 @@
 
   function showResult(btn, s, statusEl, success) {
     var label = btn.querySelector('.code-copy-label');
-    if (label) {
-      label.textContent = success ? s.successLabel : s.failureLabel;
+    var nextLabel = success ? s.successLabel : s.failureLabel;
+    if (label && nextLabel != null) {
+      label.textContent = nextLabel;
     }
     var tooltip = btn.querySelector('.copy-tooltip');
     if (tooltip) {
@@ -148,7 +151,7 @@
     document.querySelectorAll('button[data-copy]').forEach(function (btn) {
       initCopyButton(
         btn,
-        function () { return btn.getAttribute('data-copy'); },
+        function () { return btn.getAttribute('data-copy') || ''; },
         EMAIL_STRINGS,
         document.getElementById(btn.getAttribute('data-copy-status') || '')
       );
@@ -158,6 +161,7 @@
   // Wrap post code blocks and inject a copy button on each.
   function initCodeCopyButtons() {
     document.querySelectorAll('.post-content pre').forEach(function (pre, index) {
+      if (pre.closest('.code-block-wrapper')) return;
       pre.setAttribute('aria-label', 'Code snippet ' + (index + 1));
       var wrapper = document.createElement('div');
       wrapper.className = 'code-block-wrapper';

@@ -2,12 +2,17 @@
 // _site/. Catches broken internal links (renamed slugs, moved assets)
 // before deploy. Zero-dep; external URLs, fragments, and mailto/tel are
 // skipped; single-quoted or unquoted attributes are not scanned.
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SITE = resolve(fileURLToPath(new URL("../_site", import.meta.url)));
 const BASE = "https://self.invalid/";
+
+if (!existsSync(SITE)) {
+  console.error(`Link check failed: ${SITE} does not exist (run \`npm run build\` first)`);
+  process.exit(1);
+}
 
 // Served by the sibling repo ozgurulukir/felsefe-soyagaci at the same URL
 // path, so it can never exist in this build's _site/.
@@ -21,7 +26,7 @@ function* htmlFiles(dir) {
   }
 }
 
-const ATTR_RE = /(?<![A-Za-z-])(href|src|srcset)="([^"]*)"/g;
+const ATTR_RE = /(?<![A-Za-z-])(href|src|srcset)="([^"]*)"/gi;
 const failures = [];
 let checked = 0;
 
@@ -33,7 +38,7 @@ for (const file of htmlFiles(SITE)) {
     // srcset holds a comma-separated candidate list; each entry's URL is its
     // first whitespace token. href/src are single URLs.
     const refs =
-      attr === "srcset"
+      attr.toLowerCase() === "srcset"
         ? raw
             .split(",")
             .map((part) => part.trim().split(/\s+/)[0])

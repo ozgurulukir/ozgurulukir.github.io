@@ -8,24 +8,28 @@ HTML/CSS.
 
 ```sh
 npm ci
-npm start        # dev server at http://localhost:8080
-npm run build    # build to _site/
+npm start            # dev server at http://localhost:8080
+npm run lint         # ESLint + inline template <script> syntax check
+npm run build        # build to _site/ (validates post front matter)
+npm run check:links  # verify every internal href/src/srcset in _site/
 ```
 
 ## Structure
 
 - `index.html` — home page (about, projects, skills, contact)
 - `blog/index.html` — post list
-- `_posts/*.md` — blog posts; front matter: `title`, `description`, `lang` (`tr`/`en`)
+- `_posts/*.md` — blog posts; required front matter: `title`, `date`, `lang` (`tr`/`en`), `description`
 - `_includes/` — layouts (`base.html` shell, `post.html` article)
-- `_data/site.json` — site name, URL, email, nav items
-- `eleventy.config.js` — collections, filters (dates, reading time), markdown-it
-  renderer tweaks (external links, accessible tables/code blocks)
+- `_data/site.json` — site name, URL, email, avatar, nav items
+- `feed.xml.liquid`, `sitemap.xml.liquid`, `robots.txt` — Atom feed, sitemap, crawler config
+- `fonts/`, `img/` — self-hosted Oswald variable woff2 subsets (with `OFL.txt`) and avatar WebP assets
+- `eleventy.config.js` — collections, front matter validation, filters (dates, reading time, feed cleanup), `externalIcon` shortcode, markdown-it renderer tweaks (external links, accessible tables/code blocks)
 - `js/copy.js` — shared copy-to-clipboard behavior for copy buttons
 - `style.css` — all styling, including the global `prefers-reduced-motion` gate
+- `eslint.config.js`, `scripts/` — ESLint flat config, inline `<script>` syntax check, and internal link checker
 
 ## Deploy
 
-GitHub Actions builds on every push/PR to `main` and deploys `_site/` to
-GitHub Pages (`.github/workflows/deploy.yml`). PR runs build only — they never
-deploy.
+GitHub Actions runs `lint` → `build` → `check:links` on every push/PR to `main`
+and deploys `_site/` to GitHub Pages (`.github/workflows/deploy.yml`). PR runs
+build and verify only — they never deploy.
