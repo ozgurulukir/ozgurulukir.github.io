@@ -15,7 +15,6 @@
 
   var RESET_DELAY = 2000;
   var timeouts = new WeakMap(); // btn -> pending reset timeout id
-  var strings = new WeakMap(); // btn -> result strings table
   var idleStrings = new WeakMap(); // btn -> idle label/tooltip/aria from markup
   var statusEls = new WeakMap(); // btn -> external live region (may be null)
   var active = new Set(); // buttons currently showing a result state
@@ -76,14 +75,15 @@
   }
 
   // Resting strings come from the markup the button ships with — captured
-  // once at init, so markup stays their single source.
+  // once at init, so markup stays their single source. aria is preserved as
+  // null when the button ships without one, so resets never stamp "".
   function captureIdle(btn) {
     var label = btn.querySelector('.code-copy-label');
     var tooltip = btn.querySelector('.copy-tooltip');
     return {
       label: label ? label.textContent : null,
       tooltip: tooltip ? tooltip.textContent : '',
-      aria: btn.getAttribute('aria-label') || ''
+      aria: btn.hasAttribute('aria-label') ? btn.getAttribute('aria-label') : null
     };
   }
 
@@ -97,7 +97,11 @@
     if (label && idle.label !== null) label.textContent = idle.label;
     var tooltip = btn.querySelector('.copy-tooltip');
     if (tooltip) tooltip.textContent = idle.tooltip;
-    btn.setAttribute('aria-label', idle.aria);
+    if (idle.aria === null) {
+      btn.removeAttribute('aria-label');
+    } else {
+      btn.setAttribute('aria-label', idle.aria);
+    }
     if (statusEl) statusEl.textContent = '';
     active.delete(btn);
   }
@@ -118,12 +122,11 @@
     // The checkmark icon follows success only — a failed copy must not show
     // one. `copied` alone drives tooltip visibility and accent styling.
     btn.classList.add('copied');
-    btn.classList.toggle('success', success);
+    btn.classList.toggle('success', Boolean(success));
     active.add(btn);
   }
 
   function initCopyButton(btn, getText, s, statusEl) {
-    strings.set(btn, s);
     idleStrings.set(btn, captureIdle(btn));
     statusEls.set(btn, statusEl || null);
     btn.addEventListener('click', function () {

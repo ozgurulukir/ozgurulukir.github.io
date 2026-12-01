@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if title %}{{ title }} — {{ site.name }}{% else %}{{ site.name }} — Developer{% endif %}</title>
-  {% if description %}<meta name="description" content="{{ description }}">{% else %}<meta name="description" content="{{ site.description }}">{% endif %}
+  <title>{% if title %}{{ title | escape }} — {{ site.name }}{% else %}{{ site.name }} — Developer{% endif %}</title>
+  {% if description %}<meta name="description" content="{{ description | escape }}">{% else %}<meta name="description" content="{{ site.description | escape }}">{% endif %}
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
   <meta property="og:site_name" content="{{ site.name }}">
   <meta property="og:type" content="{{ ogType | default: 'website' }}">
-  <meta property="og:title" content="{% if title %}{{ title }}{% else %}{{ site.name }}{% endif %}">
-  <meta property="og:description" content="{% if description %}{{ description }}{% else %}{{ site.description }}{% endif %}">
+  <meta property="og:title" content="{% if title %}{{ title | escape }}{% else %}{{ site.name }}{% endif %}">
+  <meta property="og:description" content="{% if description %}{{ description | escape }}{% else %}{{ site.description | escape }}{% endif %}">
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
   <meta property="og:image" content="{{ site.avatar }}">
   <meta property="og:locale" content="{% if lang == 'tr' %}tr_TR{% else %}en_US{% endif %}">
@@ -19,7 +19,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2ead8">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17130e">
   <link rel="preload" href="/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
-  {% if lang == 'tr' or page.url contains '/blog/' %}<link rel="preload" href="/fonts/oswald-latin-ext.woff2" as="font" type="font/woff2" crossorigin>{% endif %}
+  {% if lang == 'tr' or page.url == '/blog/' %}<link rel="preload" href="/fonts/oswald-latin-ext.woff2" as="font" type="font/woff2" crossorigin>{% endif %}
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>

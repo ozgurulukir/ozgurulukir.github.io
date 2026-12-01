@@ -14,11 +14,12 @@ function isBlank(v) {
   );
 }
 
-// YAML dates arrive as luxon DateTime instances; Eleventy itself rejects
-// malformed date strings, so plain strings are accepted as plausible here.
+// Dates arrive as JS Date (unquoted YAML), plain strings (Eleventy parses
+// and rejects malformed ones itself), or luxon DateTime (isValid is a
+// boolean property on it).
 function isPlausibleDate(v) {
   if (v instanceof Date) return !Number.isNaN(v.valueOf());
-  if (typeof v?.isValid === "function") return v.isValid;
+  if (typeof v?.isValid === "boolean") return v.isValid;
   return typeof v === "string";
 }
 
@@ -148,6 +149,16 @@ export default function (eleventyConfig) {
 
   eleventyConfig.addShortcode("externalIcon", (srText) =>
     externalIconMarkup(srText)
+  );
+
+  // Strip the external-link icon adapter from feed content: the <use>
+  // reference has no sprite in a feed reader, and its sr-only hint would
+  // render as visible text there.
+  eleventyConfig.addFilter("feedContent", (html) =>
+    html.replace(
+      / ?<svg class="external-icon"[\s\S]*?<\/svg><span class="sr-only">\(opens in new tab\)<\/span>/g,
+      ""
+    )
   );
 
   eleventyConfig.amendLibrary("md", (md) => {

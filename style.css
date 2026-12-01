@@ -506,6 +506,7 @@ h2::after {
   font-family: var(--font);
   font-size: 0.7rem;
   font-weight: 600;
+  line-height: 1.2;
   text-transform: none;
   letter-spacing: 0;
   white-space: nowrap;
@@ -792,7 +793,8 @@ h2::after {
   margin: 1.5rem 0;
 }
 
-.code-block-wrapper pre {
+/* Qualified so it outranks .post-content pre's margin regardless of order. */
+.post-content .code-block-wrapper pre {
   margin: 0;
 }
 
@@ -872,13 +874,17 @@ h2::after {
   -webkit-overflow-scrolling: touch;
   margin: 1.5rem 0;
   background: var(--paper);
-  border: 2px solid var(--border);
   box-shadow: 4px 4px 0 var(--accent-fill);
 }
 
 .post-content table {
+  /* Keep the frame on the table itself: with border-collapse, cell borders
+     merge into it, preserving the exact 2px outer edge the un-wrapped table
+     rendered (a wrapper border would stack on top of cell borders instead). */
   width: 100%;
   border-collapse: collapse;
+  background: var(--paper);
+  border: 2px solid var(--border);
 }
 
 .post-content th,
