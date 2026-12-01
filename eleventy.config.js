@@ -1,5 +1,51 @@
 import { DateTime } from "luxon";
 
+// Frontmatter guard: fail the build when a post would render broken — a
+// missing title renders an empty h1, a typo'd lang silently renders the
+// English strings, a missing date silently falls back to the file date.
+const REQUIRED_FRONTMATTER = ["title", "date", "lang", "description"];
+const ALLOWED_LANGS = new Set(["tr", "en"]);
+
+function isBlank(v) {
+  return (
+    v === undefined ||
+    v === null ||
+    (typeof v === "string" && v.trim() === "")
+  );
+}
+
+// Dates arrive as JS Date (unquoted YAML), plain strings (Eleventy parses
+// and rejects malformed ones itself), or luxon DateTime (isValid is a
+// boolean property on it).
+function isPlausibleDate(v) {
+  if (v instanceof Date) return !Number.isNaN(v.valueOf());
+  if (typeof v?.isValid === "boolean") return v.isValid;
+  return typeof v === "string";
+}
+
+function validateFrontmatter(post) {
+  const d = post.data;
+  const errors = [];
+  for (const field of REQUIRED_FRONTMATTER) {
+    if (isBlank(d[field])) errors.push(`missing or empty \`${field}\``);
+  }
+  if (!isBlank(d.lang) && !ALLOWED_LANGS.has(d.lang)) {
+    errors.push(
+      `\`lang\` must be one of ${[...ALLOWED_LANGS].join(", ")} — got ` +
+        `${JSON.stringify(d.lang)} (a typo silently renders English strings)`
+    );
+  }
+  if (!isBlank(d.date) && !isPlausibleDate(d.date)) {
+    errors.push("`date` is not a valid date");
+  }
+  if (errors.length) {
+    throw new Error(
+      `Frontmatter validation failed for ${post.inputPath}:\n` +
+        errors.map((e) => `  - ${e}`).join("\n")
+    );
+  }
+}
+
 function calculateReadingTime(content, lang = "en") {
   if (!content) {
     return lang === "tr" ? "1 dk okuma" : "1 min read";
@@ -36,17 +82,21 @@ function calculateReadingTime(content, lang = "en") {
 }
 
 export default function (eleventyConfig) {
-  // Bot journal and planning notes are not site content.
+  // Bot journal and planning notes are not site content. Root-level markdown
+  // is never a page here (all site prose lives in _posts/), so ignore it all
+  // rather than denylisting files one by one as notes accumulate.
   eleventyConfig.ignores.add(".Jules");
   eleventyConfig.ignores.add("_plan");
   eleventyConfig.ignores.add(".Enchanter");
-  eleventyConfig.ignores.add("README.md");
+  eleventyConfig.ignores.add("*.md");
 
-  eleventyConfig.addCollection("posts", (collectionApi) =>
-    collectionApi
-      .getFilteredByGlob("_posts/*.md")
-      .sort((a, b) => b.date - a.date)
-  );
+  eleventyConfig.addCollection("posts", (collectionApi) => {
+    const posts = collectionApi.getFilteredByGlob("_posts/*.md");
+    // Runs when something consumes collections.posts (the blog index and
+    // feed always do), failing the build before deployment.
+    for (const post of posts) validateFrontmatter(post);
+    return posts.sort((a, b) => b.date - a.date);
+  });
 
   eleventyConfig.addFilter("postDate", (date) =>
     DateTime.fromJSDate(date, { zone: "utc" })
@@ -59,13 +109,66 @@ export default function (eleventyConfig) {
     (date) => date.toISOString().slice(0, 10)
   );
 
+  eleventyConfig.addFilter(
+    "isoDateTime",
+    (date) => date.toISOString()
+  );
+
   eleventyConfig.addFilter("readingTime", (content, lang = "en") =>
     calculateReadingTime(content, lang)
   );
 
+  // Localized aria-label for the reading-time badge, so the Turkish/English
+  // conditional lives in one place instead of being pasted into both
+  // templates that show a reading time.
+  eleventyConfig.addFilter("readingTimeAria", (content, lang = "en") => {
+    const text = calculateReadingTime(content, lang);
+    return lang === "tr"
+      ? `Tahmini okuma süresi: ${text}`
+      : `Estimated reading time: ${text}`;
+  });
+
   eleventyConfig.addPassthroughCopy("style.css");
   eleventyConfig.addPassthroughCopy("favicon.svg");
+  eleventyConfig.addPassthroughCopy("robots.txt");
+  eleventyConfig.addPassthroughCopy("fonts");
+  eleventyConfig.addPassthroughCopy("img");
   eleventyConfig.addPassthroughCopy("js");
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // Single source for the external-link icon adapter: one <svg><use> of the
+  // #external-icon symbol (defined in base.html) plus the screen-reader hint.
+  // Templates use it via {% externalIcon %}; the markdown link renderer
+  // reuses the same helper so both paths stay identical.
+  function externalIconMarkup(srText) {
+    const text = srText === undefined ? "(opens in new tab)" : srText;
+    return (
+      '<svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg>' +
+      `<span class="sr-only">${escapeHtml(text)}</span>`
+    );
+  }
+
+  eleventyConfig.addShortcode("externalIcon", (srText) =>
+    externalIconMarkup(srText)
+  );
+
+  // Strip the external-link icon adapter from feed content: the <use>
+  // reference has no sprite in a feed reader, and its sr-only hint would
+  // render as visible text there.
+  eleventyConfig.addFilter("feedContent", (html) =>
+    (html || "").replace(
+      / ?<svg class="external-icon"[\s\S]*?<\/svg><span class="sr-only">[^<]*<\/span>/g,
+      ""
+    )
+  );
 
   eleventyConfig.amendLibrary("md", (md) => {
     const defaultLinkOpen =
@@ -99,7 +202,11 @@ export default function (eleventyConfig) {
         }
       }
       if (isExternal) {
-        return `<svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg><span class="sr-only">(opens in new tab)</span>${defaultLinkClose(tokens, idx, options, env, self)}`;
+        return (
+          " " +
+          externalIconMarkup() +
+          defaultLinkClose(tokens, idx, options, env, self)
+        );
       }
       return defaultLinkClose(tokens, idx, options, env, self);
     };
@@ -111,10 +218,21 @@ export default function (eleventyConfig) {
       };
 
     md.renderer.rules.table_open = function (tokens, idx, options, env, self) {
-      tokens[idx].attrSet("tabindex", "0");
-      tokens[idx].attrSet("role", "region");
-      tokens[idx].attrSet("aria-label", "Scrollable data table");
-      return defaultTableOpen(tokens, idx, options, env, self);
+      return (
+        '<div class="table-wrapper" tabindex="0" role="region" aria-label="Scrollable data table">' +
+        defaultTableOpen(tokens, idx, options, env, self)
+      );
+    };
+
+    // Close the scroll region opened in table_open.
+    const defaultTableClose =
+      md.renderer.rules.table_close ||
+      function (tokens, idx, options, env, self) {
+        return self.renderToken(tokens, idx, options);
+      };
+
+    md.renderer.rules.table_close = function (tokens, idx, options, env, self) {
+      return defaultTableClose(tokens, idx, options, env, self) + "</div>\n";
     };
 
     const defaultFence =
@@ -123,13 +241,21 @@ export default function (eleventyConfig) {
         return self.renderToken(tokens, idx, options);
       };
 
+    // markdown-it's default renderers apply token attrs to <code>, not the
+    // scrollable <pre> container — add tabindex, role, and aria-label to <pre>
+    // so the :focus-visible styling in style.css applies and screen readers
+    // identify the region. Anchor to the string start: patch only the opening
+    // tag. (copy.js wraps these at runtime and injects the copy button, so
+    // the interactive chrome stays out of feeds and reading-time counts.)
+    function withCodeScrollRegion(html) {
+      return html.replace(
+        /^<pre([ >])/,
+        '<pre tabindex="0" role="region" aria-label="Code snippet"$1'
+      );
+    }
+
     md.renderer.rules.fence = function (tokens, idx, options, env, self) {
-      const html = defaultFence(tokens, idx, options, env, self);
-      // markdown-it's default renderers apply token attrs to <code>, not the
-      // scrollable <pre> container — put tabindex, role, and aria-label on <pre> so the
-      // :focus-visible styling in style.css (.post-content pre:focus-visible)
-      // applies and screen readers identify the region. Anchor to the string start: patch only the opening tag.
-      return html.replace(/^<pre([ >])/, '<pre tabindex="0" role="region" aria-label="Code snippet"$1');
+      return withCodeScrollRegion(defaultFence(tokens, idx, options, env, self));
     };
 
     const defaultCodeBlock =
@@ -139,8 +265,7 @@ export default function (eleventyConfig) {
       };
 
     md.renderer.rules.code_block = function (tokens, idx, options, env, self) {
-      const html = defaultCodeBlock(tokens, idx, options, env, self);
-      return html.replace(/^<pre([ >])/, '<pre tabindex="0" role="region" aria-label="Code snippet"$1');
+      return withCodeScrollRegion(defaultCodeBlock(tokens, idx, options, env, self));
     };
   });
 

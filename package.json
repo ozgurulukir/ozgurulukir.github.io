@@ -6,10 +6,15 @@
   "description": "Ozgur Ulukir's personal site and blog",
   "scripts": {
     "start": "eleventy --serve",
-    "build": "eleventy"
+    "build": "eleventy",
+    "lint": "eslint . && node scripts/check-inline-js.mjs",
+    "check:links": "node scripts/check-links.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.2",
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0",
     "luxon": "^3.7.2"
   }
 }

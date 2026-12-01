@@ -1,10 +1,11 @@
 ---
 layout: base.html
-description: Ozgur Ulukir — developer building developer tools, CLI utilities, and AI agent workflows. Featured projects, skills, and contact.
 ---
   <section class="hero" id="hero" aria-labelledby="hero-name">
-    <img class="avatar" src="https://avatars.githubusercontent.com/u/8301000?v=4"
-         alt="Portrait of Ozgur Ulukir" width="96" height="96">
+    <img class="avatar"
+         src="/img/avatar-192.webp"
+         srcset="/img/avatar-96.webp 1x, /img/avatar-192.webp 2x"
+         alt="Portrait of Ozgur Ulukir" width="96" height="96" fetchpriority="high">
     <h1 id="hero-name">Ozgur Ulukir</h1>
     <p class="tagline">I build developer tools, CLI utilities, and AI agent workflows.</p>
   </section>
@@ -29,35 +30,35 @@ description: Ozgur Ulukir — developer building developer tools, CLI utilities,
       </li>
       <li>
         <article class="card">
-          <h3><a href="https://github.com/ozgurulukir/fff.cr" target="_blank" rel="noopener noreferrer">fff.cr <svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg><span class="sr-only"> repository on GitHub (opens in new tab)</span></a></h3>
+          <h3><a href="https://github.com/ozgurulukir/fff.cr" target="_blank" rel="noopener noreferrer">fff.cr {% externalIcon "repository on GitHub (opens in new tab)" %}</a></h3>
           <p>A simple file manager written in Crystal.</p>
           <span class="badge">Crystal</span>
         </article>
       </li>
       <li>
         <article class="card">
-          <h3><a href="https://github.com/ozgurulukir/agent-rule-sync" target="_blank" rel="noopener noreferrer">agent-rule-sync <svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg><span class="sr-only"> repository on GitHub (opens in new tab)</span></a></h3>
+          <h3><a href="https://github.com/ozgurulukir/agent-rule-sync" target="_blank" rel="noopener noreferrer">agent-rule-sync {% externalIcon "repository on GitHub (opens in new tab)" %}</a></h3>
           <p>PKGBUILD-based Agent Rule Manager.</p>
           <span class="badge">Ruby</span>
         </article>
       </li>
       <li>
         <article class="card">
-          <h3><a href="https://github.com/ozgurulukir/opencode-agents-sync" target="_blank" rel="noopener noreferrer">opencode-agents-sync <svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg><span class="sr-only"> repository on GitHub (opens in new tab)</span></a></h3>
+          <h3><a href="https://github.com/ozgurulukir/opencode-agents-sync" target="_blank" rel="noopener noreferrer">opencode-agents-sync {% externalIcon "repository on GitHub (opens in new tab)" %}</a></h3>
           <p>OpenCode/MiMo Code plugin that updates project-level AGENTS.md after auto-compaction.</p>
           <span class="badge">JavaScript</span>
         </article>
       </li>
       <li>
         <article class="card">
-          <h3><a href="https://github.com/ozgurulukir/zay" target="_blank" rel="noopener noreferrer">zay <svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg><span class="sr-only"> repository on GitHub (opens in new tab)</span></a></h3>
+          <h3><a href="https://github.com/ozgurulukir/zay" target="_blank" rel="noopener noreferrer">zay {% externalIcon "repository on GitHub (opens in new tab)" %}</a></h3>
           <p>The classic coding agent.</p>
           <span class="badge">Zig</span>
         </article>
       </li>
       <li>
         <article class="card">
-          <h3><a href="https://github.com/ozgurulukir/ganttpro" target="_blank" rel="noopener noreferrer">ganttpro <svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg><span class="sr-only"> repository on GitHub (opens in new tab)</span></a></h3>
+          <h3><a href="https://github.com/ozgurulukir/ganttpro" target="_blank" rel="noopener noreferrer">ganttpro {% externalIcon "repository on GitHub (opens in new tab)" %}</a></h3>
           <p>Gantt chart tool.</p>
           <span class="badge">JavaScript</span>
         </article>
@@ -83,16 +84,17 @@ description: Ozgur Ulukir — developer building developer tools, CLI utilities,
     <ul class="contact-list">
       <li class="contact-item">
         <a href="mailto:{{ site.email }}">{{ site.email }}</a>
-        <button type="button" class="copy-btn" id="copy-email-btn" data-copy="{{ site.email }}" data-copy-status="copy-status" aria-label="Copy email address" aria-describedby="copy-feedback copy-status" title="Copy email address" aria-keyshortcuts="Escape">
+        <button type="button" class="copy-btn" id="copy-email-btn" data-copy="{{ site.email }}" data-copy-status="copy-status" aria-label="Copy email address" aria-describedby="copy-feedback copy-status" aria-keyshortcuts="Escape">
           <svg class="copy-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5Z"/><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25v-7.5Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25h-7.5Z"/></svg>
           <svg class="check-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>
-          <span class="copy-feedback" role="tooltip" id="copy-feedback">Copy email</span>
+          <span class="copy-tooltip" role="tooltip" id="copy-feedback">Copy email</span>
         </button>
         <span class="sr-only" aria-live="polite" id="copy-status"></span>
       </li>
-      <li><a href="https://github.com/ozgurulukir" target="_blank" rel="noopener noreferrer">github.com/ozgurulukir <svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg><span class="sr-only">(opens in new tab)</span></a></li>
+      <li><a href="https://github.com/ozgurulukir" target="_blank" rel="noopener noreferrer">github.com/ozgurulukir {% externalIcon %}</a></li>
     </ul>
-    <script>
+  </section>
+  <script>
       (function() {
         const navLinks = Array.from(document.querySelectorAll('.nav-list a')).filter(function(link) {
           return link.pathname === '/' && link.hash.length > 1;
@@ -157,5 +159,4 @@ description: Ozgur Ulukir — developer building developer tools, CLI utilities,
       })();
 
     </script>
-    <script src="/js/copy.js" defer></script>
-  </section>
+  <script src="/js/copy.js" defer></script>
