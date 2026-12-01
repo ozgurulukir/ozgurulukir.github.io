@@ -75,6 +75,22 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("img");
   eleventyConfig.addPassthroughCopy("js");
 
+  // Single source for the external-link icon adapter: one <svg><use> of the
+  // #external-icon symbol (defined in base.html) plus the screen-reader hint.
+  // Templates use it via {% externalIcon %}; the markdown link renderer
+  // reuses the same helper so both paths stay identical.
+  function externalIconMarkup(srText) {
+    const text = srText === undefined ? "(opens in new tab)" : srText;
+    return (
+      '<svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg>' +
+      `<span class="sr-only">${text}</span>`
+    );
+  }
+
+  eleventyConfig.addShortcode("externalIcon", (srText) =>
+    externalIconMarkup(srText)
+  );
+
   eleventyConfig.amendLibrary("md", (md) => {
     const defaultLinkOpen =
       md.renderer.rules.link_open ||
@@ -107,7 +123,11 @@ export default function (eleventyConfig) {
         }
       }
       if (isExternal) {
-        return `<svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg><span class="sr-only">(opens in new tab)</span>${defaultLinkClose(tokens, idx, options, env, self)}`;
+        return (
+          " " +
+          externalIconMarkup() +
+          defaultLinkClose(tokens, idx, options, env, self)
+        );
       }
       return defaultLinkClose(tokens, idx, options, env, self);
     };
