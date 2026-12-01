@@ -13,7 +13,7 @@ layout: base.html
       <h1>{{ title }}</h1>
       <div class="post-meta">
         <time datetime="{{ page.date | isoDate }}">{{ page.date | postDate }}</time>
-        <span class="read-time" aria-label="{% if lang == 'tr' %}Tahmini okuma süresi: {% else %}Estimated reading time: {% endif %}{{ content | readingTime: lang }}">{{ content | readingTime: lang }}</span>
+        <span class="read-time" aria-label="{{ content | readingTimeAria: lang }}">{{ content | readingTime: lang }}</span>
       </div>
     </header>
     <div class="post-content">
