@@ -486,41 +486,59 @@ h2::after {
   display: none;
 }
 
-.copy-btn.copied .copy-icon {
+/* Icon swap follows SUCCESS only: a failed copy must never show a checkmark.
+   `copied` marks the result state (tooltip + accent styling), `success`
+   distinguishes the success result from the failure result. */
+.copy-btn.copied.success .copy-icon,
+.code-copy-btn.copied.success .copy-icon {
   display: none;
 }
 
-.copy-btn.copied .check-icon {
+.copy-btn.copied.success .check-icon,
+.code-copy-btn.copied.success .check-icon {
   display: block;
 }
 
-.copy-feedback {
+/* Shared tooltip for every copy button. Anchoring is the only real variance:
+   centered over the inline email button, right-anchored over the corner-mounted
+   code copy button. Typography is normalized here so both variants render
+   identically (the code variant used to inherit uppercase Oswald). */
+.copy-tooltip {
   position: absolute;
-  left: 50%;
   bottom: calc(100% + 6px);
-  transform: translateX(-50%) translateY(4px);
   background: var(--text);
   color: var(--bg);
   padding: 0.2rem 0.5rem;
   border-radius: 0;
+  font-family: var(--font);
   font-size: 0.7rem;
   font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
+  transform: translateY(4px);
   transition: opacity 0.15s ease, transform 0.15s ease;
   z-index: 10;
 }
 
-.copy-feedback::after {
-  content: "";
-  position: absolute;
-  top: 100%;
+.copy-btn .copy-tooltip {
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+}
+
+.copy-btn .copy-tooltip::after {
   left: 50%;
   transform: translateX(-50%);
-  border-width: 4px;
-  border-style: solid;
-  border-color: var(--text) transparent transparent transparent;
+}
+
+.code-copy-btn .copy-tooltip {
+  right: 0;
+}
+
+.code-copy-btn .copy-tooltip::after {
+  right: 12px;
 }
 
 .copy-btn.copied {
@@ -528,11 +546,27 @@ h2::after {
   border-color: var(--accent);
 }
 
-.copy-btn:hover .copy-feedback,
-.copy-btn:focus-visible .copy-feedback,
-.copy-btn.copied .copy-feedback {
+.copy-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  border-width: 4px;
+  border-style: solid;
+  border-color: var(--text) transparent transparent transparent;
+}
+
+.copy-btn:hover .copy-tooltip,
+.copy-btn:focus-visible .copy-tooltip,
+.copy-btn.copied .copy-tooltip {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+.code-copy-btn:hover .copy-tooltip,
+.code-copy-btn:focus-visible .copy-tooltip,
+.code-copy-btn.copied .copy-tooltip {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* ---- Footer: hazard stripe over ink rule ---- */
@@ -813,59 +847,15 @@ h2::after {
   background: var(--paper);
 }
 
-.code-copy-btn .check-icon {
-  display: none;
-}
-
-.code-copy-btn.copied .copy-icon {
-  display: none;
-}
-
-.code-copy-btn.copied .check-icon {
-  display: block;
-}
-
-.code-copy-tooltip {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 6px);
-  background: var(--text);
-  color: var(--bg);
-  padding: 0.2rem 0.5rem;
-  border-radius: 0;
-  font-size: 0.7rem;
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.15s ease, transform 0.15s ease;
-  z-index: 10;
-}
-
-.code-copy-tooltip::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  right: 12px;
-  border-width: 4px;
-  border-style: solid;
-  border-color: var(--text) transparent transparent transparent;
-}
-
-.code-copy-btn:hover .code-copy-tooltip,
-.code-copy-btn:focus-visible .code-copy-tooltip,
-.code-copy-btn.copied .code-copy-tooltip {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 .post-content pre {
   background: var(--paper);
   border: 2px solid var(--border);
   border-radius: 0;
   box-shadow: 4px 4px 0 var(--accent-fill);
   padding: 1rem;
+  /* Match the wrapper's spacing so layout doesn't shift when copy.js wraps
+     <pre> in .code-block-wrapper (which sets its own margin). */
+  margin: 1.5rem 0;
   overflow-x: auto;
 }
 .post-content code {

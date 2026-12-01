@@ -142,13 +142,21 @@ export default function (eleventyConfig) {
         return self.renderToken(tokens, idx, options);
       };
 
+    // markdown-it's default renderers apply token attrs to <code>, not the
+    // scrollable <pre> container — add tabindex, role, and aria-label to <pre>
+    // so the :focus-visible styling in style.css applies and screen readers
+    // identify the region. Anchor to the string start: patch only the opening
+    // tag. (copy.js wraps these at runtime and injects the copy button, so
+    // the interactive chrome stays out of feeds and reading-time counts.)
+    function withCodeScrollRegion(html) {
+      return html.replace(
+        /^<pre([ >])/,
+        '<pre tabindex="0" role="region" aria-label="Code snippet"$1'
+      );
+    }
+
     md.renderer.rules.fence = function (tokens, idx, options, env, self) {
-      const html = defaultFence(tokens, idx, options, env, self);
-      // markdown-it's default renderers apply token attrs to <code>, not the
-      // scrollable <pre> container — put tabindex, role, and aria-label on <pre> so the
-      // :focus-visible styling in style.css (.post-content pre:focus-visible)
-      // applies and screen readers identify the region. Anchor to the string start: patch only the opening tag.
-      return html.replace(/^<pre([ >])/, '<pre tabindex="0" role="region" aria-label="Code snippet"$1');
+      return withCodeScrollRegion(defaultFence(tokens, idx, options, env, self));
     };
 
     const defaultCodeBlock =
@@ -158,8 +166,7 @@ export default function (eleventyConfig) {
       };
 
     md.renderer.rules.code_block = function (tokens, idx, options, env, self) {
-      const html = defaultCodeBlock(tokens, idx, options, env, self);
-      return html.replace(/^<pre([ >])/, '<pre tabindex="0" role="region" aria-label="Code snippet"$1');
+      return withCodeScrollRegion(defaultCodeBlock(tokens, idx, options, env, self));
     };
   });
 
