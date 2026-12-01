@@ -1,5 +1,50 @@
 import { DateTime } from "luxon";
 
+// Frontmatter guard: fail the build when a post would render broken — a
+// missing title renders an empty h1, a typo'd lang silently renders the
+// English strings, a missing date silently falls back to the file date.
+const REQUIRED_FRONTMATTER = ["title", "date", "lang", "description"];
+const ALLOWED_LANGS = new Set(["tr", "en"]);
+
+function isBlank(v) {
+  return (
+    v === undefined ||
+    v === null ||
+    (typeof v === "string" && v.trim() === "")
+  );
+}
+
+// YAML dates arrive as luxon DateTime instances; Eleventy itself rejects
+// malformed date strings, so plain strings are accepted as plausible here.
+function isPlausibleDate(v) {
+  if (v instanceof Date) return !Number.isNaN(v.valueOf());
+  if (typeof v?.isValid === "function") return v.isValid;
+  return typeof v === "string";
+}
+
+function validateFrontmatter(post) {
+  const d = post.data;
+  const errors = [];
+  for (const field of REQUIRED_FRONTMATTER) {
+    if (isBlank(d[field])) errors.push(`missing or empty \`${field}\``);
+  }
+  if (!isBlank(d.lang) && !ALLOWED_LANGS.has(d.lang)) {
+    errors.push(
+      `\`lang\` must be one of ${[...ALLOWED_LANGS].join(", ")} — got ` +
+        `${JSON.stringify(d.lang)} (a typo silently renders English strings)`
+    );
+  }
+  if (!isBlank(d.date) && !isPlausibleDate(d.date)) {
+    errors.push("`date` is not a valid date");
+  }
+  if (errors.length) {
+    throw new Error(
+      `Frontmatter validation failed for ${post.inputPath}:\n` +
+        errors.map((e) => `  - ${e}`).join("\n")
+    );
+  }
+}
+
 function calculateReadingTime(content, lang = "en") {
   if (!content) {
     return lang === "tr" ? "1 dk okuma" : "1 min read";
@@ -36,17 +81,21 @@ function calculateReadingTime(content, lang = "en") {
 }
 
 export default function (eleventyConfig) {
-  // Bot journal and planning notes are not site content.
+  // Bot journal and planning notes are not site content. Root-level markdown
+  // is never a page here (all site prose lives in _posts/), so ignore it all
+  // rather than denylisting files one by one as notes accumulate.
   eleventyConfig.ignores.add(".Jules");
   eleventyConfig.ignores.add("_plan");
   eleventyConfig.ignores.add(".Enchanter");
-  eleventyConfig.ignores.add("README.md");
+  eleventyConfig.ignores.add("*.md");
 
-  eleventyConfig.addCollection("posts", (collectionApi) =>
-    collectionApi
-      .getFilteredByGlob("_posts/*.md")
-      .sort((a, b) => b.date - a.date)
-  );
+  eleventyConfig.addCollection("posts", (collectionApi) => {
+    const posts = collectionApi.getFilteredByGlob("_posts/*.md");
+    // Runs when something consumes collections.posts (the blog index and
+    // feed always do), failing the build before deployment.
+    for (const post of posts) validateFrontmatter(post);
+    return posts.sort((a, b) => b.date - a.date);
+  });
 
   eleventyConfig.addFilter("postDate", (date) =>
     DateTime.fromJSDate(date, { zone: "utc" })
