@@ -59,12 +59,18 @@ export default function (eleventyConfig) {
     (date) => date.toISOString().slice(0, 10)
   );
 
+  eleventyConfig.addFilter(
+    "isoDateTime",
+    (date) => date.toISOString()
+  );
+
   eleventyConfig.addFilter("readingTime", (content, lang = "en") =>
     calculateReadingTime(content, lang)
   );
 
   eleventyConfig.addPassthroughCopy("style.css");
   eleventyConfig.addPassthroughCopy("favicon.svg");
+  eleventyConfig.addPassthroughCopy("robots.txt");
   eleventyConfig.addPassthroughCopy("js");
 
   eleventyConfig.amendLibrary("md", (md) => {

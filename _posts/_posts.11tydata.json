@@ -1,4 +1,5 @@
 {
   "layout": "post.html",
-  "permalink": "/blog/{{ page.fileSlug }}/"
+  "permalink": "/blog/{{ page.fileSlug }}/",
+  "ogType": "article"
 }

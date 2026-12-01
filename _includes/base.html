@@ -6,6 +6,16 @@
   <title>{% if title %}{{ title }} — {{ site.name }}{% else %}{{ site.name }} — Developer{% endif %}</title>
   {% if description %}<meta name="description" content="{{ description }}">{% else %}<meta name="description" content="{{ site.description }}">{% endif %}
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:type" content="{{ ogType | default: 'website' }}">
+  <meta property="og:title" content="{% if title %}{{ title }}{% else %}{{ site.name }}{% endif %}">
+  <meta property="og:description" content="{% if description %}{{ description }}{% else %}{{ site.description }}{% endif %}">
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+  <meta property="og:image" content="{{ site.avatar }}">
+  <meta property="og:locale" content="{% if lang == 'tr' %}tr_TR{% else %}en_US{% endif %}">
+  {% if ogType == 'article' %}<meta property="article:published_time" content="{{ page.date | isoDateTime }}">{% endif %}
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="application/atom+xml" title="{{ site.name }}" href="{{ site.url }}/feed.xml">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2ead8">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17130e">
   <link rel="preconnect" href="https://fonts.googleapis.com">
