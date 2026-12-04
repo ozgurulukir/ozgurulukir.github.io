@@ -44,4 +44,15 @@ export default [
       globals: { ...globals.node },
     },
   },
+  {
+    // Pure modules extracted from eleventy.config.js plus their tests: ESM
+    // with node globals. test and assert are imported explicitly, so this
+    // block documents the environment rather than fixing an error.
+    files: ["lib/**/*.js", "tests/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: { ...globals.node },
+    },
+  },
 ];

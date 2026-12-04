@@ -12,6 +12,7 @@
   <meta property="og:description" content="{% if description %}{{ description | escape }}{% else %}{{ site.description | escape }}{% endif %}">
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
   <meta property="og:image" content="{{ site.avatar }}">
+  <meta property="og:image:alt" content="Portrait of {{ site.name | escape }}">
   <meta property="og:locale" content="{% if lang == 'tr' %}tr_TR{% else %}en_US{% endif %}">
   {% if ogType == 'article' %}<meta property="article:published_time" content="{{ page.date | isoDateTime }}">{% endif %}
   <meta name="twitter:card" content="summary">
@@ -27,6 +28,13 @@
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute;" aria-hidden="true">
     <symbol id="external-icon" viewBox="0 0 16 16">
       <path fill="currentColor" d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h3.646a.75.75 0 0 1 .75.75v3.646a.75.75 0 0 1-1.28.53L12.53 4.78l-4.75 4.75a.75.75 0 0 1-1.06-1.06l4.75-4.75-1.14-1.14a.75.75 0 0 1 .53-1.28Z"/>
+    </symbol>
+    <symbol id="copy-icon" viewBox="0 0 16 16">
+      <path fill="currentColor" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5Z"/>
+      <path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25v-7.5Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0-.25-.25v-7.5a.25.25 0 0 0-.25-.25h-7.5Z"/>
+    </symbol>
+    <symbol id="check-icon" viewBox="0 0 16 16">
+      <path fill="currentColor" d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/>
     </symbol>
   </svg>
   <a class="skip-link" href="#main">Skip to content</a>

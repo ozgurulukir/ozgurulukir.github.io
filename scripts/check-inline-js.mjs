@@ -2,13 +2,16 @@
 // node --check. ESLint cannot see inside Liquid templates, and a past
 // production crash originated in one of these blocks — this check gates
 // syntax errors there (runtime-only bugs like TDZ are out of its reach).
-import { readFileSync, mkdtempSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { readFileSync, mkdtempSync, writeFileSync, rmSync, existsSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve, dirname } from "node:path";
+import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// Every template that may carry an inline <script> block. The discovery
+// walk below fails when an HTML file appears anywhere else, so a new page
+// can't silently ship unchecked scripts.
 const TEMPLATES = [
   "_includes/base.html",
   "_includes/post.html",
@@ -60,6 +63,31 @@ try {
   }
 } finally {
   rmSync(tmp, { recursive: true, force: true });
+}
+
+// Fail when an HTML file exists that TEMPLATES doesn't cover. Dot-directories
+// (tool state, .git) are skipped wholesale, plus the build output, deps, and
+// sibling-project dirs that never contain site templates.
+const SKIP_DIRS = new Set(["_site", "node_modules", "_plan", "felsefe-soyagaci"]);
+function* htmlTemplates(dir) {
+  for (const name of readdirSync(dir)) {
+    if (name.startsWith(".")) continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      if (!SKIP_DIRS.has(name)) yield* htmlTemplates(path);
+    } else if (name.endsWith(".html")) {
+      yield path;
+    }
+  }
+}
+const covered = new Set(TEMPLATES);
+for (const file of htmlTemplates(ROOT)) {
+  if (!covered.has(file)) {
+    console.error(
+      `HTML template missing from the inline-JS check (add it to TEMPLATES in scripts/check-inline-js.mjs): ${relative(ROOT, file)}`
+    );
+    failures++;
+  }
 }
 
 if (failures) process.exit(1);

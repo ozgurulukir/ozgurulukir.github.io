@@ -1,85 +1,6 @@
 import { DateTime } from "luxon";
-
-// Frontmatter guard: fail the build when a post would render broken — a
-// missing title renders an empty h1, a typo'd lang silently renders the
-// English strings, a missing date silently falls back to the file date.
-const REQUIRED_FRONTMATTER = ["title", "date", "lang", "description"];
-const ALLOWED_LANGS = new Set(["tr", "en"]);
-
-function isBlank(v) {
-  return (
-    v === undefined ||
-    v === null ||
-    (typeof v === "string" && v.trim() === "")
-  );
-}
-
-// Dates arrive as JS Date (unquoted YAML), plain strings (Eleventy parses
-// and rejects malformed ones itself), or luxon DateTime (isValid is a
-// boolean property on it).
-function isPlausibleDate(v) {
-  if (v instanceof Date) return !Number.isNaN(v.valueOf());
-  if (typeof v?.isValid === "boolean") return v.isValid;
-  return typeof v === "string";
-}
-
-function validateFrontmatter(post) {
-  const d = post.data;
-  const errors = [];
-  for (const field of REQUIRED_FRONTMATTER) {
-    if (isBlank(d[field])) errors.push(`missing or empty \`${field}\``);
-  }
-  if (!isBlank(d.lang) && !ALLOWED_LANGS.has(d.lang)) {
-    errors.push(
-      `\`lang\` must be one of ${[...ALLOWED_LANGS].join(", ")} — got ` +
-        `${JSON.stringify(d.lang)} (a typo silently renders English strings)`
-    );
-  }
-  if (!isBlank(d.date) && !isPlausibleDate(d.date)) {
-    errors.push("`date` is not a valid date");
-  }
-  if (errors.length) {
-    throw new Error(
-      `Frontmatter validation failed for ${post.inputPath}:\n` +
-        errors.map((e) => `  - ${e}`).join("\n")
-    );
-  }
-}
-
-function calculateReadingTime(content, lang = "en") {
-  if (!content) {
-    return lang === "tr" ? "1 dk okuma" : "1 min read";
-  }
-
-  let wordCount = 0;
-  let inTag = false;
-  let inWord = false;
-
-  for (let i = 0; i < content.length; i++) {
-    const code = content.charCodeAt(i);
-    if (code === 60) { // '<'
-      // Keep any in-progress word intact across tags: the previous regex
-      // filter (`replace(/<[^>]*>/g, "")`) concatenated words separated only
-      // by tags (e.g. "word.<br>Word"), so splitting at '<' would change the
-      // published reading-time output. See #22.
-      inTag = true;
-    } else if (code === 62) { // '>'
-      inTag = false;
-    } else if (!inTag) {
-      if (code <= 32) {
-        if (inWord) inWord = false;
-      } else {
-        if (!inWord) {
-          wordCount++;
-          inWord = true;
-        }
-      }
-    }
-  }
-
-  const mins = Math.max(1, Math.ceil(wordCount / 200));
-  return lang === "tr" ? `${mins} dk okuma` : `${mins} min read`;
-}
+import { calculateReadingTime } from "./lib/reading-time.js";
+import { validateFrontmatter } from "./lib/frontmatter.js";
 
 export default function (eleventyConfig) {
   // Bot journal and planning notes are not site content. Root-level markdown
@@ -130,7 +51,6 @@ export default function (eleventyConfig) {
 
   eleventyConfig.addPassthroughCopy("style.css");
   eleventyConfig.addPassthroughCopy("favicon.svg");
-  eleventyConfig.addPassthroughCopy("robots.txt");
   eleventyConfig.addPassthroughCopy("fonts");
   eleventyConfig.addPassthroughCopy("img");
   eleventyConfig.addPassthroughCopy("js");
