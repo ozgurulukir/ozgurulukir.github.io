@@ -10,6 +10,7 @@ HTML/CSS.
 npm ci
 npm start            # dev server at http://localhost:8080
 npm run lint         # ESLint + inline template <script> syntax check
+npm test             # unit tests for the build-time guards (node:test, zero deps)
 npm run build        # build to _site/ (validates post front matter)
 npm run check:links  # verify every internal href/src/srcset in _site/
 ```
@@ -21,15 +22,16 @@ npm run check:links  # verify every internal href/src/srcset in _site/
 - `_posts/*.md` — blog posts; required front matter: `title`, `date`, `lang` (`tr`/`en`), `description`
 - `_includes/` — layouts (`base.html` shell, `post.html` article)
 - `_data/site.json` — site name, URL, email, avatar, nav items
-- `feed.xml.liquid`, `sitemap.xml.liquid`, `robots.txt` — Atom feed, sitemap, crawler config
+- `feed.xml.liquid`, `sitemap.xml.liquid`, `robots.txt.liquid` — Atom feed, sitemap, crawler config
 - `fonts/`, `img/` — self-hosted Oswald variable woff2 subsets (with `OFL.txt`) and avatar WebP assets
-- `eleventy.config.js` — collections, front matter validation, filters (dates, reading time, feed cleanup), `externalIcon` shortcode, markdown-it renderer tweaks (external links, accessible tables/code blocks)
+- `eleventy.config.js` — collections, filters (dates, reading time, feed cleanup), `externalIcon` shortcode, markdown-it renderer tweaks (external links, accessible tables/code blocks)
+- `lib/`, `tests/` — build-time pure logic (reading time, front matter validation) and its `node:test` suite
 - `js/copy.js` — shared copy-to-clipboard behavior for copy buttons
 - `style.css` — all styling, including the global `prefers-reduced-motion` gate
 - `eslint.config.js`, `scripts/` — ESLint flat config, inline `<script>` syntax check, and internal link checker
 
 ## Deploy
 
-GitHub Actions runs `lint` → `build` → `check:links` on every push/PR to `main`
+GitHub Actions runs `lint` → `test` → `build` → `check:links` on every push/PR to `main`
 and deploys `_site/` to GitHub Pages (`.github/workflows/deploy.yml`). PR runs
 build and verify only — they never deploy.
