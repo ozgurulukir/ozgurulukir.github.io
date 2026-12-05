@@ -6,6 +6,7 @@ import {
 } from "./lib/markdown-overrides.js";
 import { calculateReadingTime, readingTimeAria } from "./lib/reading-time.js";
 import { validateFrontmatter } from "./lib/frontmatter.js";
+import { formatPostDate } from "./lib/post-date.js";
 
 export default function (eleventyConfig) {
   // Bot journal and planning notes are not site content. Root-level markdown
@@ -29,10 +30,8 @@ export default function (eleventyConfig) {
     return posts.sort((a, b) => b.date - a.date);
   });
 
-  eleventyConfig.addFilter("postDate", (date) =>
-    DateTime.fromJSDate(date, { zone: "utc" })
-      .setLocale("en-US")
-      .toLocaleString(DateTime.DATE_MED)
+  eleventyConfig.addFilter("postDate", (date, lang) =>
+    formatPostDate(date, lang)
   );
 
   eleventyConfig.addFilter(

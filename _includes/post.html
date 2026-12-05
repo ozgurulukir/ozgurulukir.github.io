@@ -12,7 +12,7 @@ layout: base.html
     <header class="post-header">
       <h1>{{ title | escape }}</h1>
       <div class="post-meta">
-        <time datetime="{{ page.date | isoDate }}">{{ page.date | postDate }}</time>
+        <time datetime="{{ page.date | isoDate }}">{{ page.date | postDate: lang }}</time>
         <span class="read-time" aria-label="{{ content | readingTimeAria: lang }}">{{ content | readingTime: lang }}</span>
       </div>
     </header>
