@@ -17,6 +17,8 @@
   {% if ogType == 'article' %}<meta property="article:published_time" content="{{ page.date | isoDateTime }}">{% endif %}
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="application/atom+xml" title="{{ site.name | escape }}" href="{{ site.url }}/feed.xml">
+  <!-- theme-color values pair with --bg in style.css (:root light + dark scheme) —
+       keep the two in sync or mobile browser chrome mismatches the page background -->
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2ead8">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17130e">
   <link rel="preload" href="/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -41,7 +43,7 @@
 
   <header class="site-header" id="top" tabindex="-1" aria-label="Site Header">
     <nav aria-label="Primary">
-      <a class="brand" href="/"{% if page.url == "/" or page.url == "" %} aria-current="page"{% endif %}><svg class="star" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0l1.9 5.1 5.4.3-4.2 3.5 1.4 5.3L8 11.3l-4.5 2.9 1.4-5.3L.7 5.4l5.4-.3L8 0z"/></svg>{{ site.handle }}</a>
+      <a class="brand" href="/"{% if page.url == "/" or page.url == "" %} aria-current="page"{% endif %}><svg class="star" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0l1.9 5.1 5.4.3-4.2 3.5 1.4 5.3L8 11.3l-4.5 2.9 1.4-5.3L.7 5.4l5.4-.3L8 0z"/></svg>{{ site.handle | escape }}</a>
       <ul class="nav-list">
         {%- for item in site.nav -%}
         <li><a href="{{ item.href }}"{% if item.href == '/blog/' and page.url and page.url contains '/blog/' %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
@@ -56,7 +58,7 @@
 
   <footer class="site-footer">
     <div class="footer-content">
-      <p>© {{ 'now' | date: '%Y' }} {{ site.name }} · Built with plain HTML &amp; CSS, blog by <a href="https://www.11ty.dev/" target="_blank" rel="noopener noreferrer">Eleventy {% externalIcon %}</a></p>
+      <p>© {{ 'now' | date: '%Y' }} {{ site.name | escape }} · Built with plain HTML &amp; CSS, blog by <a href="https://www.11ty.dev/" target="_blank" rel="noopener noreferrer">Eleventy {% externalIcon %}</a></p>
       <a href="#top" class="back-to-top" aria-label="Back to top of page" title="Back to top of page">Back to top <span aria-hidden="true">↑</span></a>
     </div>
     <span class="sr-only" role="status" aria-live="polite" aria-atomic="true" id="back-to-top-status"></span>
