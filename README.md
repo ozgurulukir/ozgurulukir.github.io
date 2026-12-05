@@ -25,7 +25,7 @@ npm run check:links  # verify every internal href/src/srcset in _site/
 - `feed.xml.liquid`, `sitemap.xml.liquid`, `robots.txt.liquid` — Atom feed, sitemap, crawler config
 - `fonts/`, `img/` — self-hosted Oswald variable woff2 subsets (with `OFL.txt`) and avatar WebP assets
 - `eleventy.config.js` — collections, filters (dates, reading time, feed cleanup), `externalIcon` shortcode, markdown-it renderer tweaks (external links, accessible tables/code blocks)
-- `lib/`, `tests/` — build-time pure logic (reading time, front matter validation) and its `node:test` suite
+- `lib/`, `tests/` — build-time pure logic (reading time, front matter validation, markdown rendering) and its `node:test` suite
 - `js/copy.js` — shared copy-to-clipboard behavior for copy buttons
 - `style.css` — all styling, including the global `prefers-reduced-motion` gate
 - `eslint.config.js`, `scripts/` — ESLint flat config, inline `<script>` syntax check, and internal link checker
