@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # Weekly version-update PRs for the direct devDependencies; security
+  # updates arrive either way.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Retargets the SHA-pinned actions in .github/workflows/ (and their
+  # version comments) as new releases land. Grouped so the pins move in
+  # one CI-validated PR instead of four separate ones.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]

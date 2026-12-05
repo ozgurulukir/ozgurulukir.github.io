@@ -27,6 +27,8 @@
 }
 
 :root {
+  /* --bg light pairs with the light theme-color meta in _includes/base.html —
+     keep the two in sync or mobile browser chrome mismatches the page */
   --bg: #f2ead8;
   --paper: #f8f2e2;
   --text: #1a1611;
@@ -41,6 +43,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* --bg dark pairs with the dark theme-color meta in _includes/base.html */
     --bg: #17130e;
     --paper: #201a12;
     --text: #ece1c8;
