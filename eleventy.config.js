@@ -4,7 +4,7 @@ import {
   externalIconMarkup,
   stripExternalIconForFeed,
 } from "./lib/markdown-overrides.js";
-import { calculateReadingTime } from "./lib/reading-time.js";
+import { calculateReadingTime, readingTimeAria } from "./lib/reading-time.js";
 import { validateFrontmatter } from "./lib/frontmatter.js";
 
 export default function (eleventyConfig) {
@@ -49,15 +49,9 @@ export default function (eleventyConfig) {
     calculateReadingTime(content, lang)
   );
 
-  // Localized aria-label for the reading-time badge, so the Turkish/English
-  // conditional lives in one place instead of being pasted into both
-  // templates that show a reading time.
-  eleventyConfig.addFilter("readingTimeAria", (content, lang = "en") => {
-    const text = calculateReadingTime(content, lang);
-    return lang === "tr"
-      ? `Tahmini okuma süresi: ${text}`
-      : `Estimated reading time: ${text}`;
-  });
+  eleventyConfig.addFilter("readingTimeAria", (content, lang = "en") =>
+    readingTimeAria(content, lang)
+  );
 
   eleventyConfig.addPassthroughCopy("style.css");
   eleventyConfig.addPassthroughCopy("favicon.svg");

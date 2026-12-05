@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calculateReadingTime } from "../lib/reading-time.js";
+import {
+  calculateReadingTime,
+  readingTimeAria,
+} from "../lib/reading-time.js";
 
 const words = (n) => Array.from({ length: n }, (_, i) => `w${i}`).join(" ");
 
@@ -39,4 +42,22 @@ test("empty content clamps to one minute in both locales", () => {
 
 test("non-empty Turkish content uses the dk okuma suffix", () => {
   assert.equal(calculateReadingTime(words(300), "tr"), "2 dk okuma");
+});
+
+test("the tr aria label prefixes the Turkish reading-time string", () => {
+  assert.equal(
+    readingTimeAria(words(300), "tr"),
+    "Tahmini okuma süresi: 2 dk okuma"
+  );
+});
+
+test("the en aria label is the default", () => {
+  assert.equal(
+    readingTimeAria(words(200)),
+    "Estimated reading time: 1 min read"
+  );
+});
+
+test("empty content keeps the one-minute clamp in the aria label", () => {
+  assert.equal(readingTimeAria("", "tr"), "Tahmini okuma süresi: 1 dk okuma");
 });
