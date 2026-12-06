@@ -29,26 +29,14 @@ export default [
     },
   },
   {
-    files: ["eleventy.config.js", "eslint.config.js"],
-    languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: "module",
-      globals: { ...globals.node },
-    },
-  },
-  {
-    files: ["scripts/**/*.mjs"],
-    languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: "module",
-      globals: { ...globals.node },
-    },
-  },
-  {
-    // Pure modules extracted from eleventy.config.js plus their tests: ESM
-    // with node globals. test and assert are imported explicitly, so this
-    // block documents the environment rather than fixing an error.
-    files: ["lib/**/*.js", "tests/**/*.js"],
+    // Config, build scripts, lib modules, and tests: ESM with node globals.
+    files: [
+      "eleventy.config.js",
+      "eslint.config.js",
+      "scripts/**/*.mjs",
+      "lib/**/*.js",
+      "tests/**/*.js",
+    ],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "module",
