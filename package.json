@@ -8,13 +8,13 @@
     "start": "eleventy --serve",
     "build": "eleventy",
     "test": "node --test \"tests/**/*.test.js\"",
-    "lint": "eslint . && node scripts/check-inline-js.mjs",
+    "lint": "eslint . && node scripts/check-no-inline-js.mjs",
     "check:links": "node scripts/check-links.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.2",
-    "@eslint/js": "^9.39.5",
-    "eslint": "^9.39.5",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "luxon": "^3.7.2",
     "markdown-it": "^14.3.3"
