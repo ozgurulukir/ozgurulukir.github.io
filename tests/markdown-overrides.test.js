@@ -106,3 +106,15 @@ test("Eleventy resolves the exact markdown-it copy these tests exercise", () => 
       "markdown-it range, then re-run — the renderer contracts may have moved."
   );
 });
+
+test("the sr-only hint escapes HTML specials (& first, no double-escape)", () => {
+  // The escape chain was only ever exercised with special-char-free text;
+  // the &-first ordering (the classic double-escape bug) is load-bearing
+  // for the externalIcon shortcode interpolated into every page. Full-string
+  // equality, so a stray adapter-markup change fails here too.
+  assert.equal(
+    externalIconMarkup(`a & "b" <c> 'd'`),
+    '<svg class="external-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href="#external-icon"></use></svg>' +
+      '<span class="sr-only">a &amp; &quot;b&quot; &lt;c&gt; &#39;d&#39;</span>'
+  );
+});
