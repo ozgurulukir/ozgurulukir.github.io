@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { realpathSync } from "node:fs";
 import MarkdownIt from "markdown-it";
 import {
   applyMarkdownOverrides,
@@ -83,4 +85,24 @@ test("the feed strip removes exactly the icon markup, bare and after a link", ()
   assert.equal(stripExternalIconForFeed(externalIconMarkup()), "");
   const inContext = "linked text " + externalIconMarkup() + "</a>";
   assert.equal(stripExternalIconForFeed(inContext), "linked text</a>");
+});
+
+test("Eleventy resolves the exact markdown-it copy these tests exercise", () => {
+  // Production renders through Eleventy's own markdown-it resolution
+  // (amendLibrary in eleventy.config.js), but the tests above run against
+  // the devDependency copy. npm keeps them identical by hoisting one copy
+  // while the ranges overlap — this pin fails loudly if Eleventy's bump
+  // ever installs a nested, divergent markdown-it. Eleventy's package.json
+  // subpath is not exported, so anchor on its main entry instead.
+  const rootReq = createRequire(import.meta.url);
+  const fromEleventy = realpathSync(
+    createRequire(rootReq.resolve("@11ty/eleventy")).resolve("markdown-it")
+  );
+  const fromTests = realpathSync(rootReq.resolve("markdown-it"));
+  assert.equal(
+    fromEleventy, fromTests,
+    `Eleventy resolves markdown-it to ${fromEleventy} but these tests render ` +
+      `with ${fromTests}. Align the markdown-it devDependency with Eleventy's ` +
+      "markdown-it range, then re-run — the renderer contracts may have moved."
+  );
 });
