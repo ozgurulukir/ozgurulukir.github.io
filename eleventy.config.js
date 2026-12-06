@@ -43,11 +43,11 @@ export default function (eleventyConfig) {
     (date) => date.toISOString()
   );
 
-  eleventyConfig.addFilter("readingTime", (content, lang = "en") =>
+  eleventyConfig.addFilter("readingTime", (content, lang) =>
     calculateReadingTime(content, lang)
   );
 
-  eleventyConfig.addFilter("readingTimeAria", (content, lang = "en") =>
+  eleventyConfig.addFilter("readingTimeAria", (content, lang) =>
     readingTimeAria(content, lang)
   );
 
