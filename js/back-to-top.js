@@ -1,7 +1,10 @@
 /**
  * Back-to-top control in the shared footer: scrolls to the header, moves
  * focus there for keyboard and screen-reader users, and announces the jump
- * on the polite status region. Loaded from the base layout on every page.
+ * on the polite status region. Scroll motion is owned by CSS: the global
+ * prefers-reduced-motion gate forces instant scrolling and the
+ * no-preference gate keeps it smooth, and a two-argument scrollTo defers
+ * to that cascade. Loaded from the base layout on every page.
  */
 (function () {
   'use strict';
@@ -13,11 +16,7 @@
   if (backToTop && topHeader) {
     backToTop.addEventListener('click', function (e) {
       e.preventDefault();
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({
-        top: 0,
-        behavior: prefersReduced ? 'auto' : 'smooth'
-      });
+      window.scrollTo(0, 0);
       topHeader.focus({ preventScroll: true });
       if (topStatus) {
         topStatus.textContent = 'Navigated to top of page';
