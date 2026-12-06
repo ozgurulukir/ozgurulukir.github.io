@@ -16,10 +16,11 @@ const SKIP_DIRS = new Set(["_site", "node_modules", "_plan", "felsefe-soyagaci"]
 let scanned = 0;
 let failures = 0;
 
-// HTML parsers ignore a self-closing slash on <script/> and allow
-// whitespace before an end tag's bracket (</script >), so both variants
-// must match — a gate that misses them would miss real inline scripts.
-const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+// HTML parsers ignore a self-closing slash on <script/> and tolerate
+// whitespace or attribute-like junk between an end tag's name and its
+// bracket (</script >, </script bar>), so the pattern must match those
+// variants too — a gate that misses them would miss real inline scripts.
+const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi;
 const SRC_ATTR_RE = /(?:^|\s)src\s*=/i;
 const TYPE_ATTR_RE = /(?:^|\s)type\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
 
