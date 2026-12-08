@@ -142,9 +142,38 @@ test("tag casing, multiline open tags, self-closing slash, and malformed end tag
   assert.deepEqual(findInlineScripts("<ScRiPt>x()</ScRiPt>"), [1]);
   assert.deepEqual(findInlineScripts('<script\n  id="a"\n>x()</script>'), [1]);
   assert.deepEqual(findInlineScripts("<script/>x()</script>"), [1]);
+  assert.deepEqual(findInlineScripts('<script/src="/js/a.js"></script>'), []);
   assert.deepEqual(findInlineScripts("<script>x()</script >"), [1]);
   assert.deepEqual(findInlineScripts("<script>x()</script bar>"), [1]);
   assert.deepEqual(findInlineScripts("<scripting>x</scripting>"), []);
+  assert.deepEqual(findInlineScripts("<script-widget>x</script-widget>"), []);
+});
+
+test("HTML5 leading-= and non-ASCII whitespace attribute quirks cannot bypass the guard", () => {
+  assert.deepEqual(
+    findInlineScripts('<script =""src="/js/a.js">x()</script>'),
+    [1]
+  );
+  assert.deepEqual(
+    findInlineScripts('<script =""type="application/ld+json">x()</script>'),
+    [1]
+  );
+  assert.deepEqual(
+    findInlineScripts('<script \u00A0src="/js/a.js">x()</script>'),
+    [1]
+  );
+  assert.deepEqual(
+    findInlineScripts('<script \vsrc="/js/a.js">x()</script>'),
+    [1]
+  );
+  assert.deepEqual(
+    findInlineScripts('<script \u00A0type="application/ld+json">x()</script>'),
+    [1]
+  );
+  assert.deepEqual(
+    findInlineScripts('<script type="\u00A0application/ld+json">x()</script>'),
+    [1]
+  );
 });
 
 test("multiple scripts report exact 1-based lines in order across LF and CRLF", () => {
