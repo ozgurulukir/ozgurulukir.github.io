@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scanInternalRefs } from "../lib/internal-links.js";
+import { scanCssRefs, scanInternalRefs } from "../lib/internal-links.js";
 
 // The existence predicate is a Set of site-relative POSIX paths, so every
 // case below runs in memory — no _site fixtures, matching the other suites.
@@ -217,3 +217,95 @@ test("failures keep document order and only resolved refs count", () => {
 test("empty input scans to nothing", () => {
   assert.deepEqual(scan(""), { checked: 0, failures: [] });
 });
+
+// --- stylesheet url() targets ---
+
+const scanCss = (css, cssPath = "style.css", files = DEFAULT_FILES) =>
+  scanCssRefs(css, cssPath, (p) => files.has(p));
+
+test("url() targets resolve like HTML refs, against the stylesheet's directory", () => {
+  const fonts = new Set(["fonts/a.woff2"]);
+  assert.deepEqual(scanCss('src: url("/fonts/a.woff2")', "style.css", fonts), {
+    checked: 1,
+    failures: [],
+  });
+  // A nested stylesheet's relative url() resolves against its own directory,
+  // not the site root — same rule as a page's relative refs.
+  assert.deepEqual(scanCss("src: url('x.woff2')", "css/theme.css", new Set(["css/x.woff2"])), {
+    checked: 1,
+    failures: [],
+  });
+  assert.deepEqual(scanCss("src: url(x.woff2)", "css/theme.css", new Set(["css/x.woff2"])), {
+    checked: 1,
+    failures: [],
+  });
+});
+
+test("missing url() targets fail with the raw token", () => {
+  assert.deepEqual(scanCss('background: url("/img/gone.webp") format("webp")'), {
+    checked: 0,
+    failures: [{ ref: "/img/gone.webp", reason: "missing" }],
+  });
+});
+
+test("data URIs, fragments, and empty tokens are skipped in stylesheets", () => {
+  const skipped = [
+    'src: url("data:font/woff2;base64,AAA")',
+    "list-style-image: url(#bullet)",
+    "background: url()",
+    "background: url(   )",
+  ];
+  for (const css of skipped) {
+    assert.deepEqual(scanCss(css), { checked: 0, failures: [] }, css);
+  }
+});
+
+test("external and scheme-relative url() targets are out of scope", () => {
+  const skipped = [
+    "background: url(https://cdn.example.com/x.png)",
+    "background: url(//cdn.example.com/x.png)",
+    "src: url(javascript:alert(1))",
+    // var() token is a malformed URL the browser would reject too — skip.
+    "background: url(var(--img))",
+  ];
+  for (const css of skipped) {
+    assert.deepEqual(scanCss(css), { checked: 0, failures: [] }, css);
+  }
+});
+
+test("every url() token in one stylesheet is checked and counted", () => {
+  const css = [
+    '@font-face { src: url("/fonts/a.woff2"), url("/fonts/gone.woff2"); }',
+    "background: url('/img/here.webp')",
+  ].join("\n");
+  const files = new Set(["fonts/a.woff2", "img/here.webp"]);
+  assert.deepEqual(scanCss(css, "style.css", files), {
+    checked: 2,
+    failures: [{ ref: "/fonts/gone.woff2", reason: "missing" }],
+  });
+});
+
+test("an over-climbing url() clamps like the browser; %2f-encoded slashes escape", () => {
+  // Same parser semantics as HTML refs: extra ".." clamps at the root, and a
+  // surviving ".." after decode comes only from %2f-encoded slashes.
+  const top = new Set(["top.png"]);
+  assert.deepEqual(scanCss("background: url(../../../top.png)", "deep/nested.css", top), {
+    checked: 1,
+    failures: [],
+  });
+  assert.deepEqual(
+    scanCss("background: url(/x%2f..%2f..%2fsecret.png)", "deep/nested.css", new Set()),
+    { checked: 0, failures: [{ ref: "/x%2f..%2f..%2fsecret.png", reason: "escape" }] }
+  );
+});
+
+test("the resolution fallback still applies to non-HTML targets", () => {
+  // A bare path without extension checks the raw path, the .html variant,
+  // and the dir index — the one resolution rule serves HTML and CSS alike.
+  const dirIndex = new Set(["icon.svg/index.html"]);
+  assert.deepEqual(scanCss("mask-image: url(/icon.svg)", "style.css", dirIndex), {
+    checked: 1,
+    failures: [],
+  });
+});
+
