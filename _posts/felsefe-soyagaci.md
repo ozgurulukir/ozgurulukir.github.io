@@ -2,7 +2,7 @@
 title: "Felsefe Soyağacı: İzole Biyografilerden Entelektüel Silsileye"
 date: 2026-11-02
 lang: tr
-description: "Filozoflar tarihin takvim yapraklarına serpiştirilmiş yalnız adalar değil; usta-çırak bağlarıyla ve fikir miraslarıyla birbirine kenetlenen devasa bir soyağacının dallarıdır. 79 düşünür ve 136 bağlantıyla kurduğumuz interaktif felsefe soyağacının hikâyesi."
+description: "Filozoflar tarihin takvim yapraklarına serpiştirilmiş yalnız adalar değil; usta-çırak bağlarıyla ve fikir miraslarıyla birbirine kenetlenen devasa bir soyağacının dallarıdır. 79 düşünür ve 159 bağlantıyla kurduğumuz interaktif felsefe soyağacının hikâyesi."
 ---
 
 Klasik bir felsefe tarihi kitabını açtığınızda ya da ansiklopedi maddeleri arasında dolaştığınızda, düşünürler çoğunlukla kendi tekil hücrelerine hapsedilmiş olarak karşınıza çıkar: *"Immanuel Kant, 1724'te Königsberg'de doğdu, üç büyük eleştiri kaleme aldı ve 1804'te aynı şehirde öldü."*

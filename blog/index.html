@@ -25,7 +25,7 @@ eleventyExcludeFromCollections: true
         {%- endif %}
       </li>
       {%- endfor %}
-      {%- if collections.posts.length == 0 %}
+      {%- if collections.posts.size == 0 %}
       <li class="post-item"><p role="status">Nothing here yet.</p></li>
       {%- endif %}
     </ul>

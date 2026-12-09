@@ -24,7 +24,7 @@ layout: base.html
       <li>
         <article class="card">
           <h3 lang="tr"><a href="/felsefe-soyagaci/">Felsefe Soyağacı</a></h3>
-          <p lang="tr">Antik Çağ'dan günümüze 78 düşünür ve 136 entelektüel bağlantıyı kapsayan interaktif düşünce soykütüğü görselleştirmesi.</p>
+          <p lang="tr">Antik Çağ'dan günümüze 79 düşünür ve 159 entelektüel bağlantıyı kapsayan interaktif düşünce soykütüğü görselleştirmesi.</p>
           <span class="badge">Interactive / Vis.js & Leaflet</span>
         </article>
       </li>
@@ -83,8 +83,8 @@ layout: base.html
     <h2 id="contact-title">Contact</h2>
     <ul class="contact-list">
       <li class="contact-item">
-        <a href="mailto:{{ site.email }}">{{ site.email }}</a>
-        <button type="button" class="copy-btn" id="copy-email-btn" data-copy="{{ site.email }}" data-copy-status="copy-status" aria-label="Copy email address" aria-describedby="copy-feedback copy-status" aria-keyshortcuts="Escape">
+        <a href="mailto:{{ site.email | escape }}">{{ site.email | escape }}</a>
+        <button type="button" class="copy-btn" id="copy-email-btn" data-copy="{{ site.email | escape }}" data-copy-status="copy-status" aria-label="Copy email address" aria-describedby="copy-feedback copy-status" aria-keyshortcuts="Escape">
           <svg class="copy-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><use href="#copy-icon"></use></svg>
           <svg class="check-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><use href="#check-icon"></use></svg>
           <span class="copy-tooltip" role="tooltip" id="copy-feedback">Copy email</span>
