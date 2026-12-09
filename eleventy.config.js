@@ -5,7 +5,7 @@ import {
 } from "./lib/markdown-overrides.js";
 import { calculateReadingTime, readingTimeAria } from "./lib/reading-time.js";
 import { validateFrontmatter } from "./lib/frontmatter.js";
-import { formatPostDate } from "./lib/post-date.js";
+import { formatPostDate, isoDate, isoDateTime } from "./lib/post-date.js";
 
 export default function (eleventyConfig) {
   // Bot journal and planning notes are not site content. Root-level markdown
@@ -33,15 +33,9 @@ export default function (eleventyConfig) {
     formatPostDate(date, lang)
   );
 
-  eleventyConfig.addFilter(
-    "isoDate",
-    (date) => date.toISOString().slice(0, 10)
-  );
+  eleventyConfig.addFilter("isoDate", isoDate);
 
-  eleventyConfig.addFilter(
-    "isoDateTime",
-    (date) => date.toISOString()
-  );
+  eleventyConfig.addFilter("isoDateTime", isoDateTime);
 
   eleventyConfig.addFilter("readingTime", (content, lang) =>
     calculateReadingTime(content, lang)
