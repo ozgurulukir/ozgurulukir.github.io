@@ -56,6 +56,16 @@
 
 * { box-sizing: border-box; }
 
+/* The icon sprite container (base.html): width/height 0 plus absolute
+   positioning keeps it out of the layout flow entirely — without the
+   positioning, the empty inline SVG would still open a line box and add a
+   visible gap at the top of <body>. It is a class, not an inline style
+   attribute, so the Content-Security-Policy meta (which forbids inline
+   styles) applies cleanly. */
+.svg-sprite {
+  position: absolute;
+}
+
 /* Global reduced-motion kill switch: covers every transition and animation
    site-wide, so only rules that ADD motion for no-preference users (e.g.
    spatial :active transforms) need their own no-preference gate. */
