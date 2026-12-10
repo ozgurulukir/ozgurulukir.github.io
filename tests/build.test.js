@@ -11,6 +11,7 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import Eleventy from "@11ty/eleventy";
 import eleventyConfig from "../eleventy.config.js";
+import { formatPostDate } from "../lib/post-date.js";
 
 // toJSON returns an array of { url, inputPath, outputPath, content } —
 // URLs carry Eleventy's pretty trailing slashes, except /404.html.
@@ -70,12 +71,66 @@ test("the feed strips the icon chrome and labels entry languages", () => {
   assert.ok(feed.includes('xml:lang="tr"'), "per-entry language");
 });
 
-test("the sitemap lists every post and robots points at it", () => {
+test("the sitemap lists every post with its date and robots points at it", () => {
   const sitemap = content["/sitemap.xml"];
   for (const url of postUrls) {
     assert.match(sitemap, new RegExp(`<loc>[^<]*${url}</loc>`), url);
+    // lastmod is the SEO payload of a sitemap entry — pin that it renders
+    // (the isoDate shape itself is pinned in tests/post-date.test.js).
+    assert.match(
+      sitemap,
+      new RegExp(`<loc>[^<]*${url}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>`),
+      url
+    );
   }
   assert.match(content["/robots.txt"], /^Sitemap: \S+sitemap\.xml$/m);
+});
+
+test("only site content renders — notes and planning files stay off the site", () => {
+  // Pins the net effect of the ignore block in eleventy.config.js (root-level
+  // markdown, the note/planning dirs, the sibling app checkout): whatever
+  // ignore line does the work, nothing but the posts and the hand-written
+  // chrome/generator sources may ever render — dropping one ignore silently
+  // publishes private notes, and none of the other tests would notice.
+  const allowedSources =
+    /^\.\/(_posts\/.+\.md|index\.html|404\.html|blog\/index\.html|feed\.xml\.liquid|sitemap\.xml\.liquid|robots\.txt\.liquid)$/;
+  for (const page of pages) {
+    assert.match(page.inputPath, allowedSources, `rendered ${page.url}`);
+  }
+});
+
+test("feed entries run newest-first", () => {
+  const published = [...content["/feed.xml"].matchAll(/<published>([^<]+)<\/published>/g)].map(
+    (m) => m[1]
+  );
+  assert.ok(published.length > 1, "enough posts to have an order");
+  // isoDateTime output is fixed-shape UTC (…THH:MM:SS.mmmZ), so lexicographic
+  // order is chronological. Ties are allowed (`>=`): the collection's sort is
+  // date-descending and same-day posts may tie — but a dropped or flipped
+  // sort puts glob order here, which these distinct dates expose.
+  for (let i = 1; i < published.length; i++) {
+    assert.ok(published[i - 1] >= published[i], `${published[i - 1]} before ${published[i]}`);
+  }
+});
+
+test("the blog list formats each post's date in the post's language", () => {
+  // Pins the template wiring: the lang argument must travel with each post
+  // into the postDate filter. The lib functions are tested with explicit
+  // langs (tests/post-date.test.js), so only this wiring can silently lose
+  // the argument — which renders Turkish posts with English date strings.
+  const items = [
+    ...content["/blog/"].matchAll(
+      /<li class="post-item" lang="(\w+)">[\s\S]*?<time datetime="([^"]+)">([^<]*)<\/time>/g
+    ),
+  ];
+  assert.equal(items.length, postUrls.length, "one dated item per post");
+  for (const [, lang, datetime, display] of items) {
+    assert.equal(
+      display,
+      formatPostDate(new Date(`${datetime}T00:00:00Z`), lang),
+      `${datetime} in ${lang}`
+    );
+  }
 });
 
 test("consuming the posts collection validates frontmatter", async () => {

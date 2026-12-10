@@ -8,7 +8,15 @@ import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findInlineScripts } from "../lib/no-inline-js.js";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// CHECK_NO_INLINE_JS_ROOT overrides the walk root wholesale (an empty value
+// means default — the fixture suite forces the default path exactly that
+// way), so the CLI contract (walk, message format, exit codes) can be
+// exercised against small fixture trees by tests/check-no-inline-js.test.js.
+// Unset in normal use and CI: the default is the repo root this script
+// lives in.
+const ROOT = process.env.CHECK_NO_INLINE_JS_ROOT
+  ? resolve(process.env.CHECK_NO_INLINE_JS_ROOT)
+  : resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Source tree only: build output, deps, planning notes, and the sibling
 // felsefe-soyagaci checkout never contain site templates. Dot-dirs are local
 // tool state, skipped wholesale.

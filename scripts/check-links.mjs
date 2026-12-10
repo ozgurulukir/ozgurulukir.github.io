@@ -9,7 +9,14 @@ import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { scanCssRefs, scanInternalRefs } from "../lib/internal-links.js";
 
-const SITE = resolve(fileURLToPath(new URL("../_site", import.meta.url)));
+// CHECK_LINKS_SITE overrides the site root wholesale (an empty value means
+// default — the fixture suite forces the default path exactly that way), so
+// the CLI contract (walk, message formats, exit codes) can be exercised
+// against small fixture trees by tests/check-links.test.js. Unset in normal
+// use and CI: the default is the sibling _site/ this script lives next to.
+const SITE = process.env.CHECK_LINKS_SITE
+  ? resolve(process.env.CHECK_LINKS_SITE)
+  : resolve(fileURLToPath(new URL("../_site", import.meta.url)));
 
 if (!existsSync(SITE)) {
   console.error(`Link check failed: ${SITE} does not exist (run \`npm run build\` first)`);
@@ -24,6 +31,18 @@ function* refFiles(dir) {
   }
 }
 
+// "Does this site-relative path exist as a file" — a stat error other than a
+// missing entry (a null byte surviving decodeURIComponent, odd permissions)
+// answers "missing" too: the gate reports broken refs by name, it never dies
+// midway with a stack trace.
+function isFile(p) {
+  try {
+    return statSync(join(SITE, p), { throwIfNoEntry: false })?.isFile();
+  } catch {
+    return false;
+  }
+}
+
 const failures = [];
 let checked = 0;
 
@@ -35,13 +54,13 @@ for (const file of refFiles(SITE)) {
         readFileSync(file, "utf8"),
         // url() resolves against the stylesheet's own directory.
         filePath,
-        (p) => statSync(join(SITE, p), { throwIfNoEntry: false })?.isFile()
+        isFile
       )
     : scanInternalRefs(
         readFileSync(file, "utf8"),
         // Relative URLs resolve against the page's own directory, not site root.
         filePath,
-        (p) => statSync(join(SITE, p), { throwIfNoEntry: false })?.isFile()
+        isFile
       );
   checked += result.checked;
   for (const { ref, reason } of result.failures) {
