@@ -54,7 +54,7 @@ Bunun en çarpıcı örneğini Aristoteles kökünde görürüz:
 Bu soyağacını dijital ortamda hayata geçirirken statik bir resim ya da hantal bir tablo yerine; ilişkileri anlık olarak hesaplanan, çift motorlu (**Vis.js & Leaflet.js**) zengin bir graf modeli kurguladık:
 
 1. **Düğümler (79 Düşünür):** Antik Çağ'dan 20. yüzyıla kadar 6 ana dönem altında renk kodlu düğümler. Her düşünürün yaşam tarihleri, felsefi ekolü, doğum/etkinlik kenti, temel kavramları, başyapıtları ve tarihteki rolü kendi kartında taşınır.
-2. **Kenarlar (136 Yönlü Bağlantı):** Soyağacındaki akışı sağlayan iki temel ilişki türü hem ağaç hem harita modunda belirgin görsel ayrımlarla modellenmiştir:
+2. **Kenarlar (159 Yönlü Bağlantı):** Soyağacındaki akışı sağlayan iki temel ilişki türü hem ağaç hem harita modunda belirgin görsel ayrımlarla modellenmiştir:
    * **Hoca – Öğrenci İlişkisi (Kesintisiz Altın Çizgi):** Doğrudan usta-çırak bağını, akademik danışmanlıkları ve okul silsilesini gösterir (örneğin Parmenides ➔ Zenon, Sokrates ➔ Platon ➔ Aristoteles, Fichte ➔ Schelling, Brentano ➔ Husserl ➔ Heidegger).
    * **Entelektüel Etki (Kesikli Mavi Çizgi):** Çağlar ve kıtalar ötesine uzanan kavramsal beslenmeleri, metin şerhlerini ve felsefi esinlenmeleri gösterir (örneğin Aristoteles ➔ İbn Sînâ, İbn Rüşd ➔ Thomas Aquinas, Spinoza ➔ Deleuze).
 3. **Bellek İçi Graf Motoru (Graphology):** Veri katmanında ilişkileri ve varlıkları yönlü bir graf üzerinde (*Graphology*) tuttuk. Dönemleri kronolojik katmanlar olarak hesaplayan algoritmalar, soyağacının zaman çizgisini kaybetmeden dallanmasını ve iki düşünür arasındaki en kısa aktarım zincirini (Dijkstra/BFS) milisaniyeler içinde bulmasını sağlar.
