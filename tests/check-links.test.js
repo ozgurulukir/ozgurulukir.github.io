@@ -94,4 +94,7 @@ test("a missing build output fails with the build hint", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /does not exist/);
   assert.match(result.stderr, /npm run build/);
+  // An uncaught readdirSync ENOENT would also exit 1 with the hint already
+  // printed — the missing stack trace is what pins the guarded branch.
+  assert.ok(!result.stderr.includes("Error:"), "no raw stack traces");
 });

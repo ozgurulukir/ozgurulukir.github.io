@@ -18,9 +18,11 @@ const SCRIPT = fileURLToPath(
 );
 
 function runIn(rootDir) {
+  // The real-tree case blanks the override so a developer-exported
+  // CHECK_NO_INLINE_JS_ROOT can't redirect the walk (visible false failure).
   const env = rootDir
     ? { ...process.env, CHECK_NO_INLINE_JS_ROOT: rootDir }
-    : process.env;
+    : { ...process.env, CHECK_NO_INLINE_JS_ROOT: "" };
   return spawnSync(process.execPath, [SCRIPT], { env, encoding: "utf8" });
 }
 

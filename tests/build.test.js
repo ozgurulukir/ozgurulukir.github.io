@@ -105,10 +105,11 @@ test("feed entries run newest-first", () => {
   );
   assert.ok(published.length > 1, "enough posts to have an order");
   // isoDateTime output is fixed-shape UTC (…THH:MM:SS.mmmZ), so lexicographic
-  // order is exactly the collection's date-descending sort — the order the
-  // blog index, feed, and sitemap all inherit.
+  // order is chronological. Ties are allowed (`>=`): the collection's sort is
+  // date-descending and same-day posts may tie — but a dropped or flipped
+  // sort puts glob order here, which these distinct dates expose.
   for (let i = 1; i < published.length; i++) {
-    assert.ok(published[i - 1] > published[i], `${published[i - 1]} before ${published[i]}`);
+    assert.ok(published[i - 1] >= published[i], `${published[i - 1]} before ${published[i]}`);
   }
 });
 
