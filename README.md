@@ -10,9 +10,9 @@ HTML/CSS.
 npm ci
 npm start            # dev server at http://localhost:8080
 npm run lint         # ESLint + a guard that keeps templates free of inline <script>
-npm test             # unit tests for the build-time guards (node:test, zero deps)
+npm test             # build-guard units, gate CLI contracts, in-memory build (node:test)
 npm run build        # build to _site/ (validates post front matter)
-npm run check:links  # verify every internal href/src/srcset in _site/
+npm run check:links  # verify every internal href/src/srcset and CSS url() in _site/
 ```
 
 ## Structure
@@ -25,7 +25,7 @@ npm run check:links  # verify every internal href/src/srcset in _site/
 - `feed.xml.liquid`, `sitemap.xml.liquid`, `robots.txt.liquid` — Atom feed, sitemap, crawler config
 - `fonts/`, `img/` — self-hosted Oswald variable woff2 subsets (with `OFL.txt`) and avatar WebP assets
 - `eleventy.config.js` — collections, filters (dates, reading time, feed cleanup), `externalIcon` shortcode, markdown-it renderer tweaks (external links, accessible tables/code blocks)
-- `lib/`, `tests/` — build-time pure logic (reading time, front matter validation, post dates, markdown rendering, internal-link resolution, inline-script detection) and its `node:test` suite
+- `lib/`, `tests/` — build-time pure logic (reading time, front matter validation, language conventions, post dates, markdown rendering, internal-link resolution, inline-script detection) and its `node:test` suite
 - `js/` — browser modules loaded with `defer`: `copy.js` (copy buttons), `back-to-top.js` (footer control), `scroll-spy.js` (homepage nav highlighting)
 - `style.css` — all styling, including the global `prefers-reduced-motion` gate
 - `eslint.config.js`, `scripts/` — ESLint flat config, the no-inline-`<script>` template guard, and internal link checker
