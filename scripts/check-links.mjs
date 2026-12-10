@@ -9,13 +9,14 @@ import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { scanCssRefs, scanInternalRefs } from "../lib/internal-links.js";
 
-// CHECK_LINKS_SITE overrides the site root so the CLI contract (walk, message
-// formats, exit codes) can be exercised against small fixture trees by
-// tests/check-links.test.js. Unset in normal use and CI: the default is the
-// sibling _site/ this script lives next to.
-const SITE = resolve(
-  process.env.CHECK_LINKS_SITE ?? fileURLToPath(new URL("../_site", import.meta.url))
-);
+// CHECK_LINKS_SITE overrides the site root wholesale (an empty value means
+// default — the fixture suite forces the default path exactly that way), so
+// the CLI contract (walk, message formats, exit codes) can be exercised
+// against small fixture trees by tests/check-links.test.js. Unset in normal
+// use and CI: the default is the sibling _site/ this script lives next to.
+const SITE = process.env.CHECK_LINKS_SITE
+  ? resolve(process.env.CHECK_LINKS_SITE)
+  : resolve(fileURLToPath(new URL("../_site", import.meta.url)));
 
 if (!existsSync(SITE)) {
   console.error(`Link check failed: ${SITE} does not exist (run \`npm run build\` first)`);
