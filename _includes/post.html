@@ -21,4 +21,6 @@ layout: base.html
     </div>
     <p class="post-back"><a href="/blog/" class="post-back-link" aria-label="{{ 'backToAllPosts' | chromeText: lang }}"><span class="back-arrow" aria-hidden="true">←</span> {{ 'backToAllPosts' | chromeText: lang }}</a></p>
   </article>
+  {%- if content contains '<pre' %}
   <script src="/js/copy.js" defer></script>
+  {%- endif %}

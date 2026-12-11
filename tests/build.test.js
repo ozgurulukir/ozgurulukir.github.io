@@ -266,8 +266,13 @@ test("every page loads its behavior scripts", () => {
   }
   assert.ok(content["/"].includes(`<script src="/js/scroll-spy.js"`), "home scroll spy");
   assert.ok(content["/"].includes(`<script src="/js/copy.js"`), "home copy");
+  // Posts load copy.js only when they carry a code block (the template
+  // renders the tag conditionally — no post has one today, the recorded
+  // trigger for the code-copy seam). Assert dormancy so the waste stays
+  // visible; the first post with a <pre> flips this assert as the feature
+  // goes live.
   for (const url of postUrls) {
-    assert.ok(content[url].includes(`<script src="/js/copy.js"`), url);
+    assert.ok(!content[url].includes(`<script src="/js/copy.js"`), url);
   }
 });
 
