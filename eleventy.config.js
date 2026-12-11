@@ -6,6 +6,7 @@ import {
 import { calculateReadingTime, readingTimeAria } from "./lib/reading-time.js";
 import { validateFrontmatter } from "./lib/frontmatter.js";
 import { formatPostDate, isoDate, isoDateTime } from "./lib/post-date.js";
+import { chromeText } from "./lib/lang.js";
 
 export default function (eleventyConfig) {
   // Bot journal and planning notes are not site content. Root-level markdown
@@ -44,6 +45,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("readingTimeAria", (content, lang) =>
     readingTimeAria(content, lang)
   );
+
+  eleventyConfig.addFilter("chromeText", (key, lang) => chromeText(key, lang));
 
   eleventyConfig.addPassthroughCopy("style.css");
   eleventyConfig.addPassthroughCopy("favicon.svg");

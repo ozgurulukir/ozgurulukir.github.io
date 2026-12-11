@@ -1,17 +1,18 @@
 ---
 layout: base.html
 title: Blog
-description: Notes on developer tools, CLI utilities, and AI agent workflows.
+lang: tr
+description: Geliştirici araçları, komut satırı yardımcıları ve yapay zekâ ajanı iş akışları üzerine notlar.
 eleventyExcludeFromCollections: true
 ---
   <nav aria-label="Breadcrumb" class="breadcrumb-nav">
     <ol class="breadcrumb-list">
-      <li><a href="/">Home</a></li>
-      <li aria-current="page" title="Blog"><span class="sr-only">Current page: </span>Blog</li>
+      <li><a href="/">{{ 'breadcrumbHome' | chromeText: lang }}</a></li>
+      <li aria-current="page" title="{{ 'blog' | chromeText: lang | escape }}"><span class="sr-only">{{ 'srCurrentPage' | chromeText: lang }}</span>{{ 'blog' | chromeText: lang }}</li>
     </ol>
   </nav>
   <section aria-labelledby="blog-title">
-    <h1 id="blog-title">Blog</h1>
+    <h1 id="blog-title">{{ 'blog' | chromeText: lang }}</h1>
     <ul class="post-list">
       {%- for post in collections.posts %}
       <li class="post-item" lang="{{ post.data.lang }}">
@@ -26,7 +27,7 @@ eleventyExcludeFromCollections: true
       </li>
       {%- endfor %}
       {%- if collections.posts.size == 0 %}
-      <li class="post-item"><p role="status">Nothing here yet.</p></li>
+      <li class="post-item"><p role="status">{{ 'blogEmpty' | chromeText: lang }}</p></li>
       {%- endif %}
     </ul>
   </section>
