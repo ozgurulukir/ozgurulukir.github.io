@@ -61,3 +61,19 @@ test("the en aria label is the default", () => {
 test("empty content keeps the one-minute clamp in the aria label", () => {
   assert.equal(readingTimeAria("", "tr"), "Tahmini okuma süresi: 1 dk okuma");
 });
+
+test("sr-only hint spans never count toward the estimate", () => {
+  // Boundary-crossing on purpose: 197 prose words plus the 4-word
+  // "(opens in new tab)" hint sits on the 200-wpm line — before the strip
+  // the hint pushed this to 2 min, so a low-word "hint doesn't change the
+  // count" test would have passed both before and after.
+  const prose = words(197);
+  const hint =
+    '<a href="https://example.com" target="_blank" rel="noopener noreferrer">x<span class="sr-only">(opens in new tab)</span></a>';
+  assert.equal(calculateReadingTime(`${prose} ${hint}`, "en"), "1 min read");
+  // Control proving the boundary is live: the same hint text as real prose
+  // does cross into the second minute.
+  assert.equal(calculateReadingTime(`${prose} opens in new tab`, "en"), "2 min read");
+  // The strip covers the aria label too (same calculation underneath).
+  assert.match(readingTimeAria(`${prose} ${hint}`, "en"), /1 min read/);
+});

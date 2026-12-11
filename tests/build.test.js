@@ -411,3 +411,17 @@ test("consuming the posts collection validates frontmatter", async () => {
     /invalid\.md[\s\S]*`lang`/
   );
 });
+
+test("the nav marks the blog index as the page and posts as its section", () => {
+  // aria-current="page" asserts "this link IS the current page": true on
+  // /blog/ itself. On a post, the Blog link is a section indicator
+  // ("true") and the breadcrumb keeps "page" unique to the article; both
+  // used to say "page". Home's section links get their aria-current from
+  // scroll-spy at runtime, never from the template.
+  assert.ok(content["/blog/"].includes('<a href="/blog/" aria-current="page">'), "blog index");
+  assert.ok(postUrls.length > 0, "the blog has posts");
+  for (const url of postUrls) {
+    assert.ok(content[url].includes('<a href="/blog/" aria-current="true">'), url);
+  }
+  assert.ok(!content["/"].includes('href="/blog/" aria-current'), "home nav");
+});
