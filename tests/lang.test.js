@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { CHROME, SUPPORTED_LANGS, chromeText, isTr } from "../lib/lang.js";
 
 test("the supported set is exactly tr and en", () => {
@@ -52,4 +53,31 @@ test("chromeText falls back to en for unknown languages", () => {
   assert.equal(chromeText("backToTop", "en-US"), "Back to top");
   assert.equal(chromeText("backToTop", "fr"), "Back to top");
   assert.equal(chromeText("backToTop"), "Back to top");
+});
+
+test("every chromeText key used by a template exists in both tables", () => {
+  // chromeText throws at build — but only for branches that actually
+  // render: a key used behind a false conditional today (the blog empty
+  // state, for instance) is a typo time-bomb that detonates on an
+  // unrelated future content change. Scan the templates statically and
+  // resolve every referenced key in both languages now.
+  const templateDir = new URL("../_includes/", import.meta.url);
+  const templates = readdirSync(templateDir)
+    .filter((f) => f.endsWith(".html"))
+    .map((f) => [f, readFileSync(new URL(f, templateDir), "utf8")]);
+  for (const extra of ["../index.html", "../blog/index.html", "../404.html"]) {
+    templates.push([extra, readFileSync(new URL(extra, import.meta.url), "utf8")]);
+  }
+  const used = new Map();
+  for (const [name, src] of templates) {
+    for (const [, key] of src.matchAll(/'([A-Za-z]+)' \| chromeText/g)) {
+      used.set(key, name);
+    }
+  }
+  assert.ok(used.size >= 10, `scanned templates found ${used.size} keys`);
+  for (const lang of SUPPORTED_LANGS) {
+    for (const [key, where] of used) {
+      assert.doesNotThrow(() => chromeText(key, lang), `${where}: ${key} in ${lang}`);
+    }
+  }
 });
