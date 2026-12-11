@@ -6,10 +6,10 @@
   "avatar": "https://avatars.githubusercontent.com/u/8301000?v=4",
   "description": "Ozgur Ulukir — developer building developer tools, CLI utilities, and AI agent workflows. Featured projects, skills, and contact.",
   "nav": [
-    { "label": "About", "href": "/#about" },
-    { "label": "Projects", "href": "/#projects" },
-    { "label": "Skills", "href": "/#skills" },
-    { "label": "Blog", "href": "/blog/" },
-    { "label": "Contact", "href": "/#contact" }
+    { "label": "about", "href": "/#about" },
+    { "label": "projects", "href": "/#projects" },
+    { "label": "skills", "href": "/#skills" },
+    { "label": "blog", "href": "/blog/" },
+    { "label": "contact", "href": "/#contact" }
   ]
 }
