@@ -7,11 +7,12 @@
 // if ever added, are not covered by toJSON and would need re-verifying).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import Eleventy from "@11ty/eleventy";
 import eleventyConfig from "../eleventy.config.js";
 import { formatPostDate } from "../lib/post-date.js";
+import { calculateReadingTime, readingTimeAria } from "../lib/reading-time.js";
 
 // toJSON returns an array of { url, inputPath, outputPath, content } —
 // URLs carry Eleventy's pretty trailing slashes, except /404.html.
@@ -24,6 +25,11 @@ const content = Object.fromEntries(pages.map((p) => [p.url, p.content]));
 const postUrls = pages
   .map((p) => p.url)
   .filter((u) => u.startsWith("/blog/") && u !== "/blog/");
+const htmlPages = ["/", "/blog/", "/404.html", ...postUrls];
+const siteData = JSON.parse(
+  readFileSync(new URL("../_data/site.json", import.meta.url), "utf8")
+);
+const origin = siteData.url;
 
 test("every post source renders exactly one blog page", () => {
   const sources = readdirSync(new URL("../_posts", import.meta.url)).filter((f) =>
@@ -71,19 +77,212 @@ test("the feed strips the icon chrome and labels entry languages", () => {
   assert.ok(feed.includes('xml:lang="tr"'), "per-entry language");
 });
 
-test("the sitemap lists every post with its date and robots points at it", () => {
+test("the sitemap lists every post at its absolute URL with its date", () => {
   const sitemap = content["/sitemap.xml"];
   for (const url of postUrls) {
-    assert.match(sitemap, new RegExp(`<loc>[^<]*${url}</loc>`), url);
+    // Exact absolute locs, composed from the same site.json value the
+    // templates read: dropping or mistyping site.url would render relative
+    // links that crawlers reject, and a prefix-tolerant regex matches that
+    // mutation. Plain string includes — the origin's dots must not have to
+    // survive regex escaping.
+    assert.ok(sitemap.includes(`<loc>${origin}${url}</loc>`), url);
     // lastmod is the SEO payload of a sitemap entry — pin that it renders
-    // (the isoDate shape itself is pinned in tests/post-date.test.js).
-    assert.match(
-      sitemap,
-      new RegExp(`<loc>[^<]*${url}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>`),
+    // right after the loc (the isoDate shape itself is pinned in
+    // tests/post-date.test.js).
+    const entry = sitemap.indexOf(`<loc>${origin}${url}</loc><lastmod>`);
+    assert.notEqual(entry, -1, url);
+    const shape = sitemap.slice(entry).match(/^<loc>[^<]*<\/loc><lastmod>([^<]+)<\/lastmod>/m);
+    assert.match(shape[1], /^\d{4}-\d{2}-\d{2}$/, url);
+  }
+});
+
+test("robots.txt allows crawling and points at the sitemap", () => {
+  // One word flipped to `Disallow:` deindexes the whole site and no gate
+  // reads robots — the policy file is four lines, so pin them exactly.
+  const robots = content["/robots.txt"];
+  assert.match(robots, /^User-agent: \*$/m);
+  assert.match(robots, /^Allow: \/$/m);
+  assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`), "sitemap line");
+});
+
+test("the feed entity-escapes every entry text block", () => {
+  // `<content type="html">` must carry escaped markup (a raw tag makes
+  // readers reject the document), and titles/summaries — which the
+  // frontmatter guard only checks for blankness — must be escaped too.
+  // Dropping `| escape` from any of the three fails here; the icon-strip
+  // test above already covers only the escape|feedContent order swap.
+  const feed = content["/feed.xml"];
+  const entries = feed.split("<entry").slice(1);
+  assert.equal(entries.length, postUrls.length, "one entry per post");
+  for (const entry of entries) {
+    const blocks = [
+      ...entry.matchAll(/<title>([\s\S]*?)<\/title>/g),
+      ...entry.matchAll(/<summary>([\s\S]*?)<\/summary>/g),
+      ...entry.matchAll(/<content type="html">([\s\S]*?)<\/content>/g),
+    ];
+    assert.ok(blocks.length >= 2, "title and content present");
+    for (const [, payload] of blocks) {
+      assert.ok(!payload.includes("<"), payload.slice(0, 60));
+    }
+  }
+});
+
+test("attribute contexts escape quote-bearing titles", () => {
+  // Deliberately content-coupled: the pin stays non-vacuous exactly while
+  // some post title carries a quote (true today — tas-baltadan). If every
+  // quoted title is ever reworded, this assertion weakens and should be
+  // re-checked rather than silently deleted.
+  const quoted = postUrls.filter((url) =>
+    content[url].match(/property="og:title" content="[^"]*&#34;/)
+  );
+  assert.ok(quoted.length > 0, "a quote-bearing og:title exists");
+});
+
+test("generated artifacts compose absolute URLs from site.url", () => {
+  // Reads the origin from _data/site.json so a URL migration never churns
+  // these pins — but dropping site.url from any composition fails here,
+  // since relative Atom ids/links and canonicals are silently ignored by
+  // readers and scrapers alike.
+  const feed = content["/feed.xml"];
+  assert.ok(feed.includes(`<id>${origin}/</id>`), "feed id");
+  assert.ok(
+    feed.includes(`<link href="${origin}/" rel="alternate" type="text/html"></link>`),
+    "feed alternate link"
+  );
+  assert.ok(
+    feed.includes(`<link href="${origin}/feed.xml" rel="self" type="application/atom+xml"></link>`),
+    "feed self link"
+  );
+  for (const url of postUrls) {
+    assert.ok(
+      feed.includes(`<link href="${origin}${url}" rel="alternate" type="text/html"></link>`),
+      url
+    );
+    assert.ok(feed.includes(`<id>${origin}${url}</id>`), url);
+  }
+  for (const url of htmlPages) {
+    assert.ok(content[url].includes(`<link rel="canonical" href="${origin}${url}">`), url);
+    assert.ok(content[url].includes(`<meta property="og:url" content="${origin}${url}">`), url);
+  }
+  const feedAltInHead = `<link rel="alternate" type="application/atom+xml" title="${siteData.name}" href="${origin}/feed.xml">`;
+  assert.ok(content["/"].includes(feedAltInHead), "head feed link");
+});
+
+test("every HTML page ships the same-origin security policy", () => {
+  // The CSP meta is the site's one security control (the comment above it
+  // documents the supply-chain backstop role): a head refactor dropping or
+  // loosening the policy must fail here, not silently disable it.
+  for (const url of htmlPages) {
+    assert.ok(
+      content[url].includes(`<meta http-equiv="Content-Security-Policy" content="default-src 'self'">`),
       url
     );
   }
-  assert.match(content["/robots.txt"], /^Sitemap: \S+sitemap\.xml$/m);
+});
+
+test("og:locale follows the page language", () => {
+  assert.ok(content["/"].includes('property="og:locale" content="en_US"'), "home");
+  assert.ok(postUrls.length > 0, "the blog has posts");
+  for (const url of postUrls) {
+    assert.ok(content[url].includes('property="og:locale" content="tr_TR"'), url);
+  }
+});
+
+test("the site data reaches the pages it drives", () => {
+  // site.json has no validator of its own and Liquid renders a renamed key
+  // as the empty string, so a drift in any wiring here (brand, nav, email,
+  // avatar) ships green with the element gone blank unless pinned.
+  const home = content["/"];
+  assert.ok(home.includes(`>${siteData.handle}</a>`), "brand handle");
+  for (const item of siteData.nav) {
+    assert.ok(home.includes(`<a href="${item.href}">${item.label}</a>`), item.href);
+  }
+  assert.ok(home.includes(`href="mailto:${siteData.email}"`), "mailto link");
+  assert.ok(home.includes(`data-copy="${siteData.email}"`), "copy attribute");
+  assert.ok(home.includes(`property="og:image" content="${siteData.avatar}"`), "og:image");
+  assert.ok(content["/feed.xml"].includes(`<title>${siteData.name}</title>`), "feed title");
+});
+
+test("every page loads its behavior scripts", () => {
+  // check:links only validates script srcs that exist — dropping the tag
+  // removes the ref and the gate stays green while the feature dies, so
+  // presence is pinned per page class. Prefix match: attribute order churn
+  // must not break the pin.
+  for (const url of htmlPages) {
+    assert.ok(content[url].includes(`<script src="/js/back-to-top.js"`), url);
+  }
+  assert.ok(content["/"].includes(`<script src="/js/scroll-spy.js"`), "home scroll spy");
+  assert.ok(content["/"].includes(`<script src="/js/copy.js"`), "home copy");
+  for (const url of postUrls) {
+    assert.ok(content[url].includes(`<script src="/js/copy.js"`), url);
+  }
+});
+
+test("every in-page and cross-page fragment anchor resolves", () => {
+  // The link gate resolves pathnames only: fragment refs are skipped, so a
+  // renamed section id kills the nav jumps, skip link, and back-to-top with
+  // no signal. Same-page fragments must find their id in the same page;
+  // /#-prefixed ones in the home page, the site's only section host. Sprite
+  // <use> refs are a different namespace and excluded by collecting <a>
+  // hrefs only; the floor keeps a collector-regex break from going green.
+  const idsOf = (page) => new Set([...page.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+  const ids = Object.fromEntries(htmlPages.map((url) => [url, idsOf(content[url])]));
+  const homeIds = ids["/"];
+  let checked = 0;
+  for (const url of htmlPages) {
+    for (const [, href] of content[url].matchAll(/<a [^>]*?href="([^"]+)"/g)) {
+      if (href.startsWith("#")) {
+        assert.ok(ids[url].has(href.slice(1)), `${url}${href}`);
+        checked++;
+      } else if (href.startsWith("/#")) {
+        assert.ok(homeIds.has(href.slice(2)), `${url}${href}`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked >= 5, `resolved ${checked} fragment anchors`);
+});
+
+test("theme-color metas pair with the stylesheet background tokens", () => {
+  // Dual source of truth (metas in _includes/base.html, --bg in style.css)
+  // held together by paired comments — this pin is the enforcement half,
+  // paired via the media attributes rather than document position.
+  const baseSrc = readFileSync(new URL("../_includes/base.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../style.css", import.meta.url), "utf8");
+  const metaFor = (scheme) =>
+    baseSrc.match(
+      new RegExp(`theme-color" media="\\(prefers-color-scheme: ${scheme}\\)" content="([^"]+)"`)
+    )[1];
+  const rootBg = css.match(/^ {2}--bg: (#[0-9a-f]{6});$/m)[1];
+  const darkBg = css.match(/@media \(prefers-color-scheme: dark\) \{[\s\S]*?--bg: (#[0-9a-f]{6});/)[1];
+  assert.equal(metaFor("light"), rootBg, "light pair");
+  assert.equal(metaFor("dark"), darkBg, "dark pair");
+});
+
+test("post pages render date and reading time in the post's language", () => {
+  // Twin of the blog-list pin above: post.html threads the same lang into
+  // the same filters, and dropping `: lang` there renders every Turkish
+  // post with English chrome while nothing else notices. The reading-time
+  // input is sliced between the chrome sentinels — the content div nests
+  // other divs, so a closing-tag regex is unreliable.
+  assert.ok(postUrls.length > 0, "the blog has posts");
+  for (const url of postUrls) {
+    const page = content[url];
+    const lang = page.match(/<html lang="(\w+)">/)[1];
+    const start = page.indexOf('<div class="post-content">') + '<div class="post-content">'.length;
+    const end = page.indexOf('<p class="post-back">');
+    assert.ok(end > start, `${url}: content slice`);
+    const body = page.slice(start, end);
+    const [, datetime, display] = page.match(/<time datetime="([^"]+)">([^<]*)<\/time>/);
+    assert.equal(
+      display,
+      formatPostDate(new Date(`${datetime}T00:00:00Z`), lang),
+      `${url}: ${datetime}`
+    );
+    const [, aria, readTime] = page.match(/class="read-time" aria-label="([^"]*)">([^<]*)</);
+    assert.equal(readTime, calculateReadingTime(body, lang), `${url}: read time`);
+    assert.equal(aria, readingTimeAria(body, lang), `${url}: read-time aria`);
+  }
 });
 
 test("only site content renders — notes and planning files stay off the site", () => {
