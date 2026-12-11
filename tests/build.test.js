@@ -226,16 +226,21 @@ test("tr pages render Turkish chrome from the language table", () => {
   // declares lang: tr — must carry the table's tr strings end to end:
   // dropping the lang argument anywhere renders the en fallback silently,
   // so the exact-attribute asserts (dotted İ included, catching encoding
-  // accidents) are the wiring's enforcement half. The empty-state string is
-  // deliberately unpinned: it renders only on an empty blog, which would
-  // make the pin vacuous today.
+  // accidents) are the wiring's enforcement half. The loop pins every post
+  // as tr: the first en post will fail it loudly, and the right response is
+  // to split the loop by lang, not to delete asserts. The empty-state
+  // string is deliberately unpinned: it renders only on an empty blog,
+  // which would make the pin vacuous today.
   for (const url of [...postUrls, "/blog/"]) {
     const page = content[url];
     assert.ok(page.includes('<html lang="tr">'), `${url}: html lang`);
     assert.ok(page.includes("İçeriğe atla"), `${url}: skip link`);
     assert.ok(page.includes('<li><a href="/#about">Hakkımda</a></li>'), `${url}: nav`);
     assert.ok(page.includes('<li><a href="/#skills">Yetenekler</a></li>'), `${url}: nav tr`);
-    assert.ok(page.includes("Anasayfa"), `${url}: breadcrumb home`);
+    assert.ok(
+      page.includes(`<li><a href="/">Anasayfa</a></li>`),
+      `${url}: breadcrumb home`
+    );
     assert.ok(page.includes('property="og:locale" content="tr_TR"'), `${url}: og locale`);
     assert.ok(page.includes('aria-label="Sayfanın başına dön"'), `${url}: back-to-top aria`);
     assert.ok(
