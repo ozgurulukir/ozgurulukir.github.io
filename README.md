@@ -6,6 +6,8 @@ HTML/CSS.
 
 ## Development
 
+Requires Node >= 22 (CI uses 24).
+
 ```sh
 npm ci
 npm start            # dev server at http://localhost:8080
@@ -14,6 +16,11 @@ npm test             # build-guard units, gate CLI contracts, in-memory build (n
 npm run build        # build to _site/ (validates post front matter)
 npm run check:links  # verify every internal href/src/srcset and CSS url() in _site/
 ```
+
+Both gates accept an override root for their fixture suites
+(`CHECK_LINKS_SITE`, `CHECK_NO_INLINE_JS_ROOT`; empty or unset means the
+default) and print a stderr note while one is active, so a stale export from
+fixture work can't silently redirect a real check.
 
 ## Structure
 
@@ -24,7 +31,7 @@ npm run check:links  # verify every internal href/src/srcset and CSS url() in _s
 - `_data/site.json` — site name, URL, email, avatar, nav items
 - `feed.xml.liquid`, `sitemap.xml.liquid`, `robots.txt.liquid` — Atom feed, sitemap, crawler config
 - `fonts/`, `img/` — self-hosted Oswald variable woff2 subsets (with `OFL.txt`) and avatar WebP assets
-- `eleventy.config.js` — collections, filters (dates, reading time, feed cleanup), `externalIcon` shortcode, markdown-it renderer tweaks (external links, accessible tables/code blocks)
+- `eleventy.config.js` — collections, filters (dates, reading time, chrome strings, feed cleanup), `externalIcon` shortcode, markdown-it renderer tweaks (external links, accessible tables/code blocks)
 - `lib/`, `tests/` — build-time pure logic (reading time, front matter validation, language conventions, post dates, markdown rendering, internal-link resolution, inline-script detection) and its `node:test` suite
 - `js/` — browser modules loaded with `defer`: `copy.js` (copy buttons), `back-to-top.js` (footer control), `scroll-spy.js` (homepage nav highlighting)
 - `style.css` — all styling, including the global `prefers-reduced-motion` gate

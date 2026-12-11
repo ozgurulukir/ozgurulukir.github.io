@@ -3,7 +3,7 @@
 // lib/no-inline-js.js and are tested there; this script owns the source-tree
 // walk, message formatting, and exit code. Walks the source tree, not the built
 // output — check-links.mjs is the built-tree check.
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findInlineScripts } from "../lib/no-inline-js.js";
@@ -17,6 +17,21 @@ import { findInlineScripts } from "../lib/no-inline-js.js";
 const ROOT = process.env.CHECK_NO_INLINE_JS_ROOT
   ? resolve(process.env.CHECK_NO_INLINE_JS_ROOT)
   : resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+// An active override is announced so a stale fixture export can't silently
+// redirect a real check (an empty value means default by design — the
+// fixture suite forces the default path exactly that way).
+if (process.env.CHECK_NO_INLINE_JS_ROOT) {
+  console.error(`check-no-inline-js: CHECK_NO_INLINE_JS_ROOT override active: ${ROOT}`);
+}
+
+// The default root is this repo and cannot be missing, so this guard only
+// serves the override-misuse path — and like check-links, the gate reports
+// by name and exits; it never dies midway with a stack trace.
+if (!existsSync(ROOT)) {
+  console.error(`Inline-JS check failed: ${ROOT} does not exist (check CHECK_NO_INLINE_JS_ROOT)`);
+  process.exit(1);
+}
 // Source tree only: build output, deps, planning notes, and the sibling
 // felsefe-soyagaci checkout never contain site templates. Dot-dirs are local
 // tool state, skipped wholesale.

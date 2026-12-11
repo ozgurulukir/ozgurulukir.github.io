@@ -50,3 +50,14 @@ test("an inline script fails the run and is reported by name", (t) => {
   );
   assert.equal(result.stdout, "", "no success line on failure");
 });
+
+test("a missing walk root fails with a named message, not a stack trace", () => {
+  const root = join(tmpdir(), "no-inline-js-missing-root");
+  rmSync(root, { recursive: true, force: true });
+  const result = runIn(root);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /does not exist \(check CHECK_NO_INLINE_JS_ROOT\)/m);
+  // Same contract as check-links: report by name and exit; never die midway
+  // with a stack trace.
+  assert.ok(!/^\s+at /m.test(result.stderr), "no stack trace");
+});

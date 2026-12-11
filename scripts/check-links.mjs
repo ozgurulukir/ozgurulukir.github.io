@@ -18,6 +18,13 @@ const SITE = process.env.CHECK_LINKS_SITE
   ? resolve(process.env.CHECK_LINKS_SITE)
   : resolve(fileURLToPath(new URL("../_site", import.meta.url)));
 
+// An active override is announced so a stale fixture export can't silently
+// redirect a real check (an empty value means default by design — the
+// fixture suite forces the default path exactly that way).
+if (process.env.CHECK_LINKS_SITE) {
+  console.error(`check-links: CHECK_LINKS_SITE override active: ${SITE}`);
+}
+
 if (!existsSync(SITE)) {
   console.error(`Link check failed: ${SITE} does not exist (run \`npm run build\` first)`);
   process.exit(1);
