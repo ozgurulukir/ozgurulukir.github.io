@@ -4,9 +4,9 @@ layout: base.html
   <article class="post">
     <nav aria-label="Breadcrumb" class="breadcrumb-nav">
       <ol class="breadcrumb-list">
-        <li><a href="/">Home</a></li>
-        <li><a href="/blog/">Blog</a></li>
-        <li aria-current="page" title="{{ title | escape }}"><span class="sr-only">Current article: </span>{{ title | escape }}</li>
+        <li><a href="/">{{ 'breadcrumbHome' | chromeText: lang }}</a></li>
+        <li><a href="/blog/">{{ 'blog' | chromeText: lang }}</a></li>
+        <li aria-current="page" title="{{ title | escape }}"><span class="sr-only">{{ 'srCurrentArticle' | chromeText: lang }}</span>{{ title | escape }}</li>
       </ol>
     </nav>
     <header class="post-header">
@@ -19,6 +19,6 @@ layout: base.html
     <div class="post-content">
       {{ content }}
     </div>
-    <p class="post-back"><a href="/blog/" class="post-back-link" aria-label="Back to all posts"><span class="back-arrow" aria-hidden="true">←</span> Back to all posts</a></p>
+    <p class="post-back"><a href="/blog/" class="post-back-link" aria-label="{{ 'backToAllPosts' | chromeText: lang }}"><span class="back-arrow" aria-hidden="true">←</span> {{ 'backToAllPosts' | chromeText: lang }}</a></p>
   </article>
   <script src="/js/copy.js" defer></script>

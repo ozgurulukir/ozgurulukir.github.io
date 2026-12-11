@@ -13,6 +13,7 @@ import Eleventy from "@11ty/eleventy";
 import eleventyConfig from "../eleventy.config.js";
 import { formatPostDate } from "../lib/post-date.js";
 import { calculateReadingTime, readingTimeAria } from "../lib/reading-time.js";
+import { chromeText } from "../lib/lang.js";
 
 // toJSON returns an array of { url, inputPath, outputPath, content } —
 // URLs carry Eleventy's pretty trailing slashes, except /404.html.
@@ -52,6 +53,18 @@ test("the home page renders the shared en chrome", () => {
   assert.ok(home.includes('lang="en"'), "html lang");
   assert.ok(home.includes('property="og:url"'), "og:url meta");
   assert.ok(home.includes('id="external-icon"'), "icon sprite symbol");
+  // Exact nav anchor: pins the site.json key → chromeText wiring, which a
+  // bare includes("About") could not (it false-positives on the section
+  // heading).
+  assert.ok(home.includes('<li><a href="/#about">About</a></li>'), "nav label wiring");
+  assert.ok(
+    home.includes('data-status-message="Navigated to top of page"'),
+    "status string ships in markup"
+  );
+  // en pages render no Turkish glyphs in the display font, so the table's
+  // empty latinExtFontUrl must keep the ext preload off (the tr loop below
+  // pins the on-branch).
+  assert.ok(!home.includes("oswald-latin-ext.woff2"), "no ext preload");
 });
 
 test("post pages render the article chrome", () => {
@@ -195,12 +208,52 @@ test("the site data reaches the pages it drives", () => {
   const home = content["/"];
   assert.ok(home.includes(`>${siteData.handle}</a>`), "brand handle");
   for (const item of siteData.nav) {
-    assert.ok(home.includes(`<a href="${item.href}">${item.label}</a>`), item.href);
+    // nav labels are chrome-table keys since the i18n change; resolve them
+    // the way the en template does.
+    assert.ok(
+      home.includes(`<a href="${item.href}">${chromeText(item.label, "en")}</a>`),
+      item.href
+    );
   }
   assert.ok(home.includes(`href="mailto:${siteData.email}"`), "mailto link");
   assert.ok(home.includes(`data-copy="${siteData.email}"`), "copy attribute");
   assert.ok(home.includes(`property="og:image" content="${siteData.avatar}"`), "og:image");
   assert.ok(content["/feed.xml"].includes(`<title>${siteData.name}</title>`), "feed title");
+});
+
+test("tr pages render Turkish chrome from the language table", () => {
+  // Every page whose audience is tr — the posts and the blog index, which
+  // declares lang: tr — must carry the table's tr strings end to end:
+  // dropping the lang argument anywhere renders the en fallback silently,
+  // so the exact-attribute asserts (dotted İ included, catching encoding
+  // accidents) are the wiring's enforcement half. The empty-state string is
+  // deliberately unpinned: it renders only on an empty blog, which would
+  // make the pin vacuous today.
+  for (const url of [...postUrls, "/blog/"]) {
+    const page = content[url];
+    assert.ok(page.includes('<html lang="tr">'), `${url}: html lang`);
+    assert.ok(page.includes("İçeriğe atla"), `${url}: skip link`);
+    assert.ok(page.includes('<li><a href="/#about">Hakkımda</a></li>'), `${url}: nav`);
+    assert.ok(page.includes('<li><a href="/#skills">Yetenekler</a></li>'), `${url}: nav tr`);
+    assert.ok(page.includes("Anasayfa"), `${url}: breadcrumb home`);
+    assert.ok(page.includes('property="og:locale" content="tr_TR"'), `${url}: og locale`);
+    assert.ok(page.includes('aria-label="Sayfanın başına dön"'), `${url}: back-to-top aria`);
+    assert.ok(
+      page.includes('data-status-message="Sayfanın başına gidildi"'),
+      `${url}: status string`
+    );
+    assert.ok(page.includes("oswald-latin-ext.woff2"), `${url}: ext preload`);
+  }
+  for (const url of postUrls) {
+    // Exact-attribute match pins the visible text and the aria label in one
+    // assert — they are identical strings by design.
+    assert.ok(
+      content[url].includes('aria-label="Tüm yazılara dön"'),
+      `${url}: back link`
+    );
+    assert.ok(content[url].includes("Geçerli yazı: "), `${url}: sr hint`);
+  }
+  assert.ok(content["/blog/"].includes("Geçerli sayfa: "), "blog sr hint");
 });
 
 test("every page loads its behavior scripts", () => {
