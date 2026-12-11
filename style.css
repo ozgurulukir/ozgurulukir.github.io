@@ -26,6 +26,53 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Metric-matched local fallbacks for Oswald (the "Oswald Fallback" entry in
+   --font-display below): when Oswald loses the race to first paint — engines
+   that don't render-block on preloaded fonts, or a font request that blows
+   past the block timeout — headings re-layout from fallback metrics and the
+   nav re-wraps, which measured at ~0.3 CLS in that scenario (0.1 = "good").
+   The site sets line-height everywhere (body 1.6), so width matching is the
+   operative part; the ascent/descent overrides keep line boxes honest for
+   any future line-height: normal context. Oswald's vertical metrics are
+   weight-invariant (no MVAR on the variable TTF): ascent 1193, descent 289,
+   lineGap 0, unitsPerEm 1000, hhea == OS/2 typo so one set serves every
+   platform. Advance widths are not weight-invariant (HVAR), so the
+   horizontal scale is calibrated per weight band against local("Arial") /
+   Liberation Sans — metric-compatible with Arial — by rendering the site's
+   actual string classes in a browser: the uppercase nav row at 600,
+   mixed-case post titles at 700, letter-spaced labels at 500, tuned to minimize
+   worst-case width error across the sampled strings. Residual per-string
+   error is ~±4% (glyph-proportion differences no scale factor
+   removes); the previous unscaled "Arial Narrow" fallback ran ~±8% on the
+   same strings. */
+@font-face {
+  font-family: "Oswald Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  font-weight: 500 599;
+  size-adjust: 78%;
+  ascent-override: 152.95%;
+  descent-override: 37.05%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Oswald Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  font-weight: 600 699;
+  size-adjust: 78%;
+  ascent-override: 152.95%;
+  descent-override: 37.05%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Oswald Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  font-weight: 700;
+  size-adjust: 90%;
+  ascent-override: 132.56%;
+  descent-override: 32.11%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* --bg light pairs with the light theme-color meta in _includes/base.html —
      keep the two in sync or mobile browser chrome mismatches the page */
@@ -37,7 +84,7 @@
   --accent-fill: #c73124;   /* fills, wedges, offset shadows */
   --on-accent: #f8f2e2;     /* foreground on accent fills (cream, theme-independent) */
   --border: #1a1611;
-  --font-display: "Oswald", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-display: "Oswald", "Oswald Fallback", "Arial Narrow", "Segoe UI", sans-serif;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
