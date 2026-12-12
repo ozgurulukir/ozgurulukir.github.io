@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{% if lang %}{{ lang }}{% else %}en{% endif %}">
+<html lang="{% if lang %}{{ lang | escape }}{% else %}en{% endif %}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,8 +7,10 @@
        and no template carries inline JS (lint-enforced) or inline styles, so
        the blanket same-origin policy binds cleanly as a supply-chain
        backstop: any script, style, or asset a post or template didn't ship
-       from this origin is blocked. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+       from this origin is blocked. base-uri is spelled out because it does
+       not inherit from default-src — without it, injected <base href> could
+       redirect the page's own relative navigations. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'">
   <!-- Pins the browser-default referrer policy: GitHub Pages sites cannot set
        the Referrer-Policy header, so meta is the only policy channel. -->
   <meta name="referrer" content="strict-origin-when-cross-origin">

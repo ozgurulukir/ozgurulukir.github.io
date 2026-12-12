@@ -15,7 +15,7 @@ eleventyExcludeFromCollections: true
     <h1 id="blog-title">{{ 'blog' | chromeText: lang }}</h1>
     <ul class="post-list">
       {%- for post in collections.posts %}
-      <li class="post-item" lang="{{ post.data.lang }}">
+      <li class="post-item" lang="{{ post.data.lang | escape }}">
         <a href="{{ post.url }}">{{ post.data.title | escape }}</a>
         <div class="post-item-meta">
           <time datetime="{{ post.date | isoDate }}">{{ post.date | postDate: post.data.lang }}</time>
