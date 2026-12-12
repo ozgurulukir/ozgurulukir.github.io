@@ -65,6 +65,47 @@ test("the home page renders the shared en chrome", () => {
   // empty latinExtFontUrl must keep the ext preload off (the tr loop below
   // pins the on-branch).
   assert.ok(!home.includes("oswald-latin-ext.woff2"), "no ext preload");
+  assert.ok(
+    home.includes('<span class="sr-only">(opens in new tab)</span>'),
+    "en footer hint"
+  );
+});
+
+test("the 404 page renders Turkish chrome for its tr audience", () => {
+  // The 404 is the one hand-written page whose audience is the blog's tr
+  // readers (dead deep links land there from tr search traffic), so it
+  // declares lang: tr and its strings live in the chrome table like every
+  // other page's. Own asserts rather than the tr loop: that loop's
+  // breadcrumb and back-link pins don't render on a 404.
+  const page = content["/404.html"];
+  assert.ok(page.includes('<html lang="tr">'), "html lang");
+  assert.ok(
+    page.includes(`<title>404 — Sayfa bulunamadı — ${siteData.name}</title>`),
+    "title"
+  );
+  // The frontmatter description keeps the head/og description tr — without
+  // it the en site.description would ship under og:locale tr_TR.
+  assert.ok(
+    page.includes('name="description" content="Aradığınız sayfa bulunamadı.'),
+    "tr description meta"
+  );
+  assert.ok(
+    page.includes(`class="notfound-heading">${chromeText("notFoundHeading", "tr")}</h2>`),
+    "heading"
+  );
+  assert.ok(page.includes(chromeText("notFoundDesc", "tr")), "description text");
+  assert.ok(
+    page.includes(`←</span> ${chromeText("notFoundHome", "tr")}</a>`),
+    "home button"
+  );
+  assert.ok(
+    page.includes(`>${chromeText("notFoundBlog", "tr")} <span aria-hidden="true">→</span>`),
+    "blog button"
+  );
+  assert.ok(page.includes('property="og:locale" content="tr_TR"'), "og locale");
+  // One shared-chrome probe: lang: tr flips the whole base layout, not just
+  // the page body.
+  assert.ok(page.includes("İçeriğe atla"), "base chrome flipped");
 });
 
 test("post pages render the article chrome", () => {
@@ -193,11 +234,24 @@ test("every HTML page ships the same-origin security policy", () => {
   }
 });
 
-test("og:locale follows the page language", () => {
+test("og:locale and og:image:alt follow the page language", () => {
+  // og:image:alt is not dead scraper metadata: consumers that ingest it
+  // announce it to screen readers, so an en alt under og:locale tr_TR is a
+  // head leak of the same class as the chrome strings. Both alts compose
+  // the name from site.json, so renaming site.name fails here loudly
+  // instead of silently desyncing the table's embedded copy.
   assert.ok(content["/"].includes('property="og:locale" content="en_US"'), "home");
+  assert.ok(
+    content["/"].includes(`property="og:image:alt" content="Portrait of ${siteData.name}"`),
+    "home alt"
+  );
   assert.ok(postUrls.length > 0, "the blog has posts");
   for (const url of postUrls) {
     assert.ok(content[url].includes('property="og:locale" content="tr_TR"'), url);
+    assert.ok(
+      content[url].includes(`property="og:image:alt" content="${siteData.name} portresi"`),
+      `${url}: alt`
+    );
   }
 });
 
@@ -241,11 +295,20 @@ test("tr pages render Turkish chrome from the language table", () => {
       page.includes(`<li><a href="/">Anasayfa</a></li>`),
       `${url}: breadcrumb home`
     );
+    assert.ok(page.includes('aria-label="Sayfa yolu"'), `${url}: breadcrumb nav`);
     assert.ok(page.includes('property="og:locale" content="tr_TR"'), `${url}: og locale`);
     assert.ok(page.includes('aria-label="Sayfanın başına dön"'), `${url}: back-to-top aria`);
     assert.ok(
       page.includes('data-status-message="Sayfanın başına gidildi"'),
       `${url}: status string`
+    );
+    // The tr hint span exists only in the footer (in-body external links
+    // still carry the deferred renderer's en hint), so this exact span pins
+    // the footer's localized shortcode argument — a revert to the bare
+    // {% externalIcon %} call renders the en default here.
+    assert.ok(
+      page.includes('<span class="sr-only">(yeni sekmede açılır)</span>'),
+      `${url}: footer hint`
     );
     assert.ok(page.includes("oswald-latin-ext.woff2"), `${url}: ext preload`);
   }
