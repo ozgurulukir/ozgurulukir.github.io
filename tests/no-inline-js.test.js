@@ -191,3 +191,24 @@ test("multiple scripts report exact 1-based lines in order across LF and CRLF", 
   assert.deepEqual(findInlineScripts(lines.join("\r\n")), [3, 6]);
   assert.deepEqual(findInlineScripts(""), []);
 });
+
+test("unterminated script tags are flagged where browsers would execute them", () => {
+  // HTML parsers run an unterminated <script> to end of file, so both of
+  // these execute in a browser while the pair matcher never sees a close
+  // tag — they must fail the gate, not ship green.
+  assert.deepEqual(findInlineScripts("<script>alert(1)"), [1]);
+  assert.deepEqual(findInlineScripts("<script>alert(1)</script"), [1]);
+  // An unterminated tag after a complete pair reports its own line.
+  assert.deepEqual(
+    findInlineScripts('<script src="/js/ok.js"></script>\n<p>hi</p>\n<script>two()'),
+    [3]
+  );
+  // A literal "<script>" inside a matched pair is raw-text content (an
+  // allowed JSON-LD value here), not a tag — no false flag.
+  assert.deepEqual(
+    findInlineScripts(
+      '<script type="application/ld+json">{"a":"<script> x"}</script>'
+    ),
+    []
+  );
+});

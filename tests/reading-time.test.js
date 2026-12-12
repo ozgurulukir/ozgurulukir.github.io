@@ -77,3 +77,19 @@ test("sr-only hint spans never count toward the estimate", () => {
   // The strip covers the aria label too (same calculation underneath).
   assert.match(readingTimeAria(`${prose} ${hint}`, "en"), /1 min read/);
 });
+
+test("a hint span before trailing prose keeps the window aligned", () => {
+  // The end-placed hint above passes even if the scanner walks the original
+  // content with stripped offsets — the shift only bites when more prose
+  // follows the span. Here the aligned scan sees 197 prose words + the
+  // link's own text + 3 tail words = 201 words (2 min); the shifted scan
+  // reads a window that ends inside the span's opening tag, drops the tail
+  // words, and lands on 198 (1 min) — under the real answer.
+  const prose = words(197);
+  const hint =
+    '<a href="https://example.com" target="_blank" rel="noopener noreferrer">x<span class="sr-only">(opens in new tab)</span></a>';
+  assert.equal(
+    calculateReadingTime(`${prose} ${hint} alpha beta gamma`, "en"),
+    "2 min read"
+  );
+});

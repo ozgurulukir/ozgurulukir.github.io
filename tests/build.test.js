@@ -225,10 +225,14 @@ test("generated artifacts compose absolute URLs from site.url", () => {
 test("every HTML page ships the same-origin security policy", () => {
   // The CSP meta is the site's one security control (the comment above it
   // documents the supply-chain backstop role): a head refactor dropping or
-  // loosening the policy must fail here, not silently disable it.
+  // loosening the policy must fail here, not silently disable it. base-uri
+  // is part of the exact string because it does not inherit from
+  // default-src — dropping it re-opens <base href> redirection.
   for (const url of htmlPages) {
     assert.ok(
-      content[url].includes(`<meta http-equiv="Content-Security-Policy" content="default-src 'self'">`),
+      content[url].includes(
+        `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'">`
+      ),
       url
     );
   }
