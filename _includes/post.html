@@ -2,7 +2,7 @@
 layout: base.html
 ---
   <article class="post">
-    <nav aria-label="Breadcrumb" class="breadcrumb-nav">
+    <nav aria-label="{{ 'breadcrumbNav' | chromeText: lang }}" class="breadcrumb-nav">
       <ol class="breadcrumb-list">
         <li><a href="/">{{ 'breadcrumbHome' | chromeText: lang }}</a></li>
         <li><a href="/blog/">{{ 'blog' | chromeText: lang }}</a></li>
